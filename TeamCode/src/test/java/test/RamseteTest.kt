@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.command.RamseteCommand
 import org.firstinspires.ftc.teamcode.command.internal.CommandScheduler
+import org.firstinspires.ftc.teamcode.command.internal.InstantCommand
 import org.firstinspires.ftc.teamcode.command.internal.RunCommand
 import org.firstinspires.ftc.teamcode.fakehardware.FakeHardwareMap
 import org.firstinspires.ftc.teamcode.gvf.Path
@@ -13,6 +14,9 @@ import org.firstinspires.ftc.teamcode.sim.FakeTimer
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.sim.TestClass
 import org.firstinspires.ftc.teamcode.util.OpModeRunner
+import org.firstinspires.ftc.teamcode.geometry.Vector2D
+import org.firstinspires.ftc.teamcode.gvf.HeadingType
+import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.reverseTangent
 import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.tangent
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.util.degrees
@@ -22,6 +26,8 @@ import org.psilynx.psikit.core.Logger
 import org.psilynx.psikit.ftc.OpModeControls
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+const val USE_OP_MODE = true
 
 @Config(shadows = [ShadowAppUtil::class])
 @RunWith(RobolectricTestRunner::class)
@@ -33,6 +39,16 @@ class RamseteTest: TestClass() {
             path {
                 start(0, -2)
                 lineTo(50, -2, tangent)
+            }
+        )
+
+    @Test fun outAndBackTest() =
+        test(
+            path {
+                start(0, -2)
+                lineTo(50, -2, tangent)
+                stop()
+                lineTo(0, -2, reverseTangent)
             }
         )
 

@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.util.SelectorInput
 import org.firstinspires.ftc.teamcode.util.log
 import org.psilynx.psikit.core.Logger
+import org.psilynx.psikit.ftc.FtcLogTuning
 import org.psilynx.psikit.ftc.FtcLoggingSession
 import org.psilynx.psikit.ftc.OpModeControls
 import kotlin.jvm.java
@@ -51,6 +52,8 @@ abstract class CommandOpMode: LinearOpMode() {
         HardwareMap.init(hardwareMap)
 
         Logger.recordMetadata("alliance", "red")
+        FtcLogTuning.prefetchBulkDataEachLoop = true
+
         psiKit.start(this, 5800, writeFile = false)
 
         afterResetHooks.forEach { it.invoke(this) }

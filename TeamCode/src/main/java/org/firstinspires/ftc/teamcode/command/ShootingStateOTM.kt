@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.util.degrees
 import org.firstinspires.ftc.teamcode.util.log
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -39,6 +40,9 @@ class ShootingStateOTM(
 
     var shotTime = CacheValue(0.0, -1e10)
 
+    override var priority = -1.0
+
+
     override fun initialize() {
         /** Using feedback sets the PID controller active. */
         Shooter.io.flywheelUsingFeedback = true
@@ -46,7 +50,6 @@ class ShootingStateOTM(
     }
 
     override fun execute() {
-
         var reps = 3
         var time = 0.0
 
@@ -73,8 +76,15 @@ class ShootingStateOTM(
             ShootingConf.targetSlope,
             time
         )!!
+        val solutionDerivative = solveShotRates(
+            Drivetrain.io.position.vector,
+            Drivetrain.io.velocity.vector,
+            Drivetrain.io.acceleration.vector,
+            ShootingConf.targetSlope,
+            solution,
+        )
         Shooter.io.flywheelTargetState = VaState(
-            solution.speed, 0.0
+            solution.speed, solutionDerivative.speed
         )
         Shooter.io.hoodTargetAngle = Rotation2D(solution.phi)
         Shooter.io.turretTargetState = PvState(
@@ -82,7 +92,7 @@ class ShootingStateOTM(
                 Rotation2D(solution.theta)
                 - Drivetrain.io.position.heading
             ).normalized(),
-            Rotation2D(0.0)
+            Rotation2D(solutionDerivative.theta)
         )
 
 
@@ -135,6 +145,7 @@ class ShootingStateOTM(
         val cellTarget = pivotArm + faceVector
         val cellTarget3D = Vector3D(0, cellTarget.x, cellTarget.y)
 
+        log("target pos") value pivot + cellTarget3D
         return pivot + cellTarget3D
 
     }
@@ -196,6 +207,63 @@ class ShootingStateOTM(
 
         return ShotSolution(t, v, phi, theta)
     }
+
+    fun solveShotRates(
+        pos: Vector2D,
+        vel: Vector2D,
+        acc: Vector2D,            // field-frame acceleration of the shooter pivot (in/s²)
+        targetSlope: Double,
+        sol: ShotSolution         // converged result of solveShot
+    ): ShotSolution {             // reused as (tDot, vDot, phiDot, thetaDot)
+        val g = 386.09
+        val m = targetSlope
+        val t = sol.time
+        val v = sol.speed
+
+        // same geometry as solveShot, with the converged t as the lead time
+        val hiveAngle = (
+                if (pos.y < 0) Rotation2D(degrees(-30))
+                else Rotation2D(degrees(30))
+                )
+        val r = 2.8 / 2 + Shooter.flywheelRadius / 2
+        val goal = getGoalPos(
+            Globals.alliance,
+            hiveAngle,
+            if (pos.y < 0) Globals.Side.AUDIENCE_SIDE
+            else Globals.Side.FAR_SIDE
+        ) - (vel * t).threeD
+
+        val dist = goal.groundPlane - pos
+        val mag = dist.mag
+        val K = mag + r * sin(Shooter.flywheelEntrancePhi)
+        val deltaZ = goal.z - Shooter.turretOffset.z
+        val ell = hypot(K, 2 * deltaZ + m * K)
+        val b = sin(sol.phi)
+        val a = cos(sol.phi)
+
+        // d/dK of everything
+        val ellK = (K + m * (2 * deltaZ + m * K)) / ell
+        val bK   = (1.0 - b * ellK) / (ell + r)
+        val aK   = -b * bK / a
+        val tK   = (ellK * a + ell * aK + r * bK) / (g * t)
+        val vK   = (ellK - v * tK) / t
+        val phiK = bK / a
+
+        // Kdot, including the dependence of the lead point on t itself
+        val ux = dist.x / mag
+        val uy = dist.y / mag
+        val uVel = ux * vel.x + uy * vel.y
+        val uAcc = ux * acc.x + uy * acc.y
+        val kDot = ( -t * uAcc - uVel) / (1.0 + tK * uVel)
+
+        val tDot = tK * kDot
+        val ddx = - acc.x * t - vel.x * tDot - vel.x
+        val ddy = - acc.y * t - vel.y * tDot - vel.y
+        val thetaDot = (dist.x * ddy - dist.y * ddx) / (mag * mag)
+
+        return ShotSolution(tDot, vK * kDot, phiK * kDot, thetaDot)
+    }
+
     fun getShotTime(
         pos: Vector2D,
         vel: Vector2D,

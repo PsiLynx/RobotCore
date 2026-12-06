@@ -35,6 +35,7 @@ object CommandScheduler {
 
     fun schedule(command: Command) {
         println("${Globals.currentTime}: scheduled $command")
+        println("priority: ${command.priority}")
 
         command.requirements.forEach { subsystem ->
             commands.filter { it.requirements.contains(subsystem) }
@@ -46,16 +47,16 @@ object CommandScheduler {
 
         command.initialize()
         commands.add(command)
+        commands.sortByDescending { it.priority }
     }
 
     private fun updateCommands(deltaTime: Double) {
         var i = 0
+        println("updating commands...")
         while(i < commands.size){
             val command = commands[i]
+            println(command.name().toString() + ", " + command.priority)
 
-            command.requirements.forEach { requirement ->
-                requirement.io.update(deltaTime)
-            }
             command.execute()
             command.requirements.forEach {
                 it.update(deltaTime)
@@ -68,6 +69,7 @@ object CommandScheduler {
             }
             else { i ++ }
         }
+        println()
     }
     private fun updateTriggers() {
         triggers.forEach {

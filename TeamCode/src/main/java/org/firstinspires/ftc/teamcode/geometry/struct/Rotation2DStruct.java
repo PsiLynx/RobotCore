@@ -33,14 +33,12 @@ public class Rotation2DStruct implements Struct<Rotation2D> {
   @Override
   public Rotation2D unpack(ByteBuffer bb) {
     double value = bb.getDouble();
-    return new Rotation2D(value - PI/2);
+    return new Rotation2D(value);
   }
 
   @Override
   public void pack(ByteBuffer bb, Rotation2D value) {
-    bb.putDouble(
-      value.toDouble() + PI/2
-    );
+    bb.putDouble(value.toDouble());
   }
 
   @Override

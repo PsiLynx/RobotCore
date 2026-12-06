@@ -32,6 +32,9 @@ object Shooter: Subsystem<Shooter, Io>(RealIo(), FakeIo()) {
         log("hood/Mechanism") value hoodMechanism
 
         log("flywheel/target vel") value io.flywheelTargetState.velocity.value
+        log("flywheel/target acc") value (
+            io.flywheelTargetState.acceleration
+        )
         log("flywheel/vel") value io.flywheelCurrentState.velocity.value
         log("flywheel/acc") value io.flywheelCurrentState.acceleration.value
 
@@ -60,6 +63,22 @@ object Shooter: Subsystem<Shooter, Io>(RealIo(), FakeIo()) {
         io.flywheelSetPower(0.0)
     } withName "Fw: runAtVel"
     fun flywheelRunAtVelocity(velocity: Double) = flywheelRunAtVelocity { velocity }
+
+
+    fun rotationalVelToLinearVel(w: Double) = (
+        w * FlywheelConfig.MAX_VEL + (
+            FlywheelConfig.IN_PER_S_PER_RAD
+            * ( io.hoodTargetAngle - hoodMinAngle).toDouble()
+        )
+    )
+
+    fun linearVelToRotationalVel(v: Double) = (
+        v - (
+            FlywheelConfig.IN_PER_S_PER_RAD
+            * ( io.hoodTargetAngle - hoodMinAngle).toDouble()
+        )
+    ) / FlywheelConfig.MAX_VEL
+
 
 
 }

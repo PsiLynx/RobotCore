@@ -40,7 +40,7 @@ class RamseteFollower(val constants: RamseteConstants) {
 
         path.updateCurrent(
             path.currentPath.closestT(pos.vector)
-        ) //TODO: Review
+        )
 
         val targetVel = (
             targetPosAndVel.velocity.vector.magInDirection(pos.heading)
@@ -105,17 +105,14 @@ class RamseteFollower(val constants: RamseteConstants) {
             / constants.MAX_HEADING_VELO
         )
         log("index") value path.index
+
         log("end condition/position in") value (
-            ( pos.vector - path[-1].end ).mag
+            ( pos.vector - path.currentPath.end ).mag
         )
-        log("end condition/velocity inPerSec") value (
-            vel.vector.mag
-        )
-        log("end condition/requires vel") value (
-            path[-1].v_f < 0.2
-        )
+        log("end condition/velocity inPerSec") value vel.vector.mag
+        log("end condition/requires vel") value ( path.currentPath.v_f < 0.2 )
         log("end condition/heading rad") value (
-            pos.heading - path[-1].targetHeading(1.0)
+            pos.heading - path.currentPath.targetHeading(1.0)
         ).absoluteMag().toDouble()
 
 

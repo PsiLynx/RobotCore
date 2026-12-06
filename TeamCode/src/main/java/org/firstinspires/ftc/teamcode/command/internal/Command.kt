@@ -2,12 +2,19 @@ package org.firstinspires.ftc.teamcode.command.internal
 
 import org.firstinspires.ftc.teamcode.subsystem.internal.Subsystem
 
+/**
+ * @param priority every time a command is scheduled, all scheduled commands
+ * are ordered by their priority. in a single loop, the command schedule runs
+ * the most important first, and the least important last. priority is
+ * unitless, and may be negative. it is only meaningful as a relative ordering.
+ */
 open class Command(
     private var initialize: () -> Unit = {},
     private var execute: () -> Unit = {},
     private var end: (interrupted: Boolean) -> Unit = {},
     private var isFinished: () -> Boolean = {false},
     open val requirements: MutableSet<Subsystem<*,*>> = mutableSetOf(),
+    open var priority: Double = 0.0,
     open var name: () -> String = { "Command" },
     open var description: () -> String = {
         requirements.map { it::class.simpleName!! }.toString()

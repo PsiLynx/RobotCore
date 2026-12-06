@@ -94,7 +94,7 @@ class RealIo: Io, RealSubsystemIo() {
                         0.0 // TODO: fix
                     ).applyPD(FlywheelConfig.P, FlywheelConfig.D).toDouble()
                     + (
-                        linearVelToRotationalVel(
+                        Shooter.linearVelToRotationalVel(
                             flywheelTargetState.velocity.toDouble()
                         )
                     )
@@ -103,7 +103,7 @@ class RealIo: Io, RealSubsystemIo() {
                 it.compPower(power)
                 Shooter.log("flywheel/power") value power
                 Shooter.log("flywheel/feedforward") value (
-                    linearVelToRotationalVel(
+                    Shooter.linearVelToRotationalVel(
                         flywheelTargetState.velocity.toDouble()
                     )
                 )
@@ -176,34 +176,24 @@ class RealIo: Io, RealSubsystemIo() {
         //turretCamera.build()
         //turretCamera.enable()
     }
+
     override var flywheelTargetState: VaState<State.DoubleState>
             = VaState(0.0, 0.0)
     override val flywheelCurrentState: VaState<State.DoubleState>
         get() = VaState(
-            rotationalVelToLinearVel(flywheelLeft.velocity),
-            rotationalVelToLinearVel(flywheelLeft.acceleration)
+            Shooter.rotationalVelToLinearVel(flywheelLeft.velocity),
+            Shooter.rotationalVelToLinearVel(flywheelLeft.acceleration)
         )
+    override val flywheelFractionalSpeed get() = flywheelLeft.velocity
+
+
     override fun flywheelSetPower(power: Double) {
         flywheelLeft.compPower(power)
         flywheelRight.compPower(power)
         flywheelUsingFeedback = false
     }
+
     override var flywheelUsingFeedback = false
-
-    private fun rotationalVelToLinearVel(w: Double) = (
-        w * FlywheelConfig.MAX_VEL + (
-            FlywheelConfig.IN_PER_S_PER_RAD
-            * ( hoodTargetAngle - Shooter.hoodMinAngle).toDouble()
-        )
-    )
-
-    private fun linearVelToRotationalVel(v: Double)
-        = (
-            v - (
-                FlywheelConfig.IN_PER_S_PER_RAD
-                * ( hoodTargetAngle - Shooter.hoodMinAngle).toDouble()
-            )
-        ) / FlywheelConfig.MAX_VEL
 
 
     //turret

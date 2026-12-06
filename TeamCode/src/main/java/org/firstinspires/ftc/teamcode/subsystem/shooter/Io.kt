@@ -18,6 +18,8 @@ interface Io: SubsystemIo {
     var flywheelTargetState: VaState<State.DoubleState>
     val flywheelCurrentState: VaState<State.DoubleState>
     var flywheelUsingFeedback: Boolean
+
+    val flywheelFractionalSpeed: Double
     fun flywheelSetPower(power: Double)
 
     var turretTargetState: PvState<Rotation2D>

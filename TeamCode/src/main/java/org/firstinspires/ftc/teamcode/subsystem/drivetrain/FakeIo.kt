@@ -32,29 +32,29 @@ class FakeIo : Io {
 
     override fun update(deltaTime: Double) {
         if(powers.vx > 1){
-            println("[dt] powers.vx too big")
+            //println("[dt] powers.vx too big")
             powers = ChassisSpeeds(1.0, powers.vy, powers.vTheta)
         }
         if(powers.vx < -1){
-            println("[dt] powers.vx too small")
+            //println("[dt] powers.vx too small")
             powers = ChassisSpeeds(-1.0, powers.vy, powers.vTheta)
         }
 
         if(powers.vy > 1){
-            println("[dt] powers.vy too big")
+            //println("[dt] powers.vy too big")
             powers = ChassisSpeeds(powers.vx, 1.0, powers.vTheta)
         }
         if(powers.vy < -1){
-            println("[dt] powers.vy too small")
+            //println("[dt] powers.vy too small")
             powers = ChassisSpeeds(powers.vx, -1.0, powers.vTheta)
         }
 
         if(powers.vTheta > 1){
-            println("[dt] powers.vTheta too big")
+            //println("[dt] powers.vTheta too big")
             powers = ChassisSpeeds(powers.vx, powers.vy, 1.0)
         }
         if(powers.vTheta < -1){
-            println("[dt] powers.vTheta too small")
+            //println("[dt] powers.vTheta too small")
             powers = ChassisSpeeds(powers.vx, powers.vy, -1.0)
         }
         Drivetrain.apply { log("real chassis speeds") value powers }

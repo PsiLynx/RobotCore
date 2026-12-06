@@ -66,20 +66,26 @@ class RamseteCommand(
         }
     }
 
-    override fun isFinished() = (
-        path.index >= path.numSegments - 1
-        && (Drivetrain.io.position.vector - path[-1].end).mag < posConstraint
-        && (
-           Drivetrain.io.position.heading - path[-1].targetHeading(1.0)
-       ).absoluteMag() < 0.4
-        && (
-            Drivetrain.io.velocity.vector.mag < velConstraint
-            || path[-1].v_f > 0.2
-        )
-    )
+    override fun isFinished() = pathFinished(path.numSegments - 1)
 
     override fun end(interrupted: Boolean) =
         Drivetrain.io.drivePowers()
+
+    fun pathFinished(num: Int) = (
+        path.index >= num
+        && (Drivetrain.io.position.vector - path[num].end).mag < posConstraint
+        && (
+           Drivetrain.io.position.heading - path[num].targetHeading(1.0)
+       ).absoluteMag() < 0.4
+        && (
+            abs(
+                Drivetrain.io.velocity.vector.mag
+                - path[num].v_f * Drivetrain.maxVel
+            ) < velConstraint
+            || path[num].v_f > 0.2
+        )
+    )
+
 
     fun withConstraints(
         posConstraint: Double = 8.0,

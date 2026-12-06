@@ -98,7 +98,7 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
         var targetVel = (
             currentPath.velocity(closestT).unit
                 * motionProfile.v(
-                    lenFromStart(index, closestT)
+                    currentPath.length - currentPath.lenFromT(closestT)
                 )
             + Rotation2D()
         )
@@ -112,7 +112,7 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
         ) // rotational part
         var targetAccel = Pose2D(
             motionProfile.dvdt(
-                lenFromStart(index, closestT)
+                currentPath.length - currentPath.lenFromT(closestT)
             ),
             0.0,
             0.0
