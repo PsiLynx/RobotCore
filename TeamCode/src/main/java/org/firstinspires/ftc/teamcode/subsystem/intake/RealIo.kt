@@ -14,6 +14,13 @@ class RealIo : RealSubsystemIo(), Io {
     private val motor = HardwareMap.intake(Component.Direction.REVERSE)
     private val flower = HardwareMap.flower()
 
+    override var hasBalls = false
+        private set
+
+    init {
+        motor.overCurrentThreshold = 4.0
+    }
+
     override fun setPower(pow: Double) {
         motor.power = pow
     }

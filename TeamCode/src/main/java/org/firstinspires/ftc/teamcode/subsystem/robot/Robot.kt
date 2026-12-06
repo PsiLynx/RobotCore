@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode.subsystem.robot
 import com.acmerobotics.dashboard.config.Config
 import org.firstinspires.ftc.teamcode.command.internal.DeferredCommand
 import org.firstinspires.ftc.teamcode.command.internal.InstantCommand
+import org.firstinspires.ftc.teamcode.command.internal.RunCommand
 import org.firstinspires.ftc.teamcode.component.Component
 import org.firstinspires.ftc.teamcode.component.Component.Opening.OPEN
 import org.firstinspires.ftc.teamcode.subsystem.intake.Intake
+import org.firstinspires.ftc.teamcode.subsystem.intake.IntakeConf
 import org.firstinspires.ftc.teamcode.subsystem.robot.RobotConfig.lerpDownSeconds
 import org.firstinspires.ftc.teamcode.subsystem.robot.RobotConfig.transferSpeed
 import org.firstinspires.ftc.teamcode.subsystem.robot.RobotConfig.transferSpeedChange
@@ -55,12 +57,16 @@ object Robot {
         }
     }
     fun intake() = DeferredCommand(Intake, Transfer) {
-        Intake.run() parallelTo Transfer.run(
-            Component.Opening.CLOSED,
-            TransferConf.IntakeTransferSpeed
-            )
-        } withName "intake balls"
-    }
+        InstantCommand {
+            Transfer.io.setBlockerPos(Component.Opening.CLOSED)
+        } andThen RunCommand {
+            Intake.io.setPower(1.0)
+            if (Intake.io.hasBalls) {
+                Transfer.io.setPower(TransferConf.IntakeTransferSpeed)
+            }
+        }
+    } withName "intake balls"
+}
 
 
 

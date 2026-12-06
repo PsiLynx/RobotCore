@@ -4,7 +4,9 @@ import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.robotcore.hardware.DcMotor
 import org.firstinspires.ftc.teamcode.component.Component.Direction.FORWARD
 import com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior
+import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.HardwareDevice
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.component.MotorConf.nominalVoltage
 
@@ -31,6 +33,13 @@ open class Motor (
     override fun doWrite(write: Optional<Double>){
         ( hardwareDevice as DcMotor ).power = ( write or 0.0 ) * direction.dir
     }
+
+    var overCurrentThreshold: Double
+        get() = (hardwareDevice as DcMotorEx).getCurrentAlert(CurrentUnit.AMPS)
+        set(value) = (hardwareDevice as DcMotorEx).setCurrentAlert(value, CurrentUnit.AMPS)
+
+    val isOverCurrent: Boolean
+        get() = (hardwareDevice as DcMotorEx).isOverCurrent
 
     var encoder: Encoder? = null
 
