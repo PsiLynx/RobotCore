@@ -27,10 +27,9 @@ import kotlin.math.PI
 
 @Config
 object FlywheelConfig {
-    @JvmField var P = 6.0
+    @JvmField var P = 10.0
     @JvmField var D = 0.0
-    @JvmField var Ka = 0.0
-    @JvmField var Ks = 0.0
+    @JvmField var Ka = 0.75
     @JvmField var MAX_VEL = 360.0
     @JvmField var IN_PER_S_PER_RAD = -20
 }
@@ -74,7 +73,7 @@ class RealIo: Io, RealSubsystemIo() {
         hoodServo.position = (
             0.25 + (
                 ( hoodTargetAngle - Shooter.hoodMinAngle ).toDouble()
-                * (0.58 - 0.25)
+                * (0.51 - 0.25)
                 / (Shooter.hoodMaxAngle - Shooter.hoodMinAngle).toDouble()
             )
         )

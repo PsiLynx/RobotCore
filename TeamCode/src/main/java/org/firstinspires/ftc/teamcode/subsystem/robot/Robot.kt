@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.command.internal.InstantCommand
 import org.firstinspires.ftc.teamcode.command.internal.RunCommand
 import org.firstinspires.ftc.teamcode.component.Component
 import org.firstinspires.ftc.teamcode.component.Component.Opening.OPEN
+import org.firstinspires.ftc.teamcode.component.Component.Opening.CLOSED
 import org.firstinspires.ftc.teamcode.subsystem.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystem.intake.IntakeConf
 import org.firstinspires.ftc.teamcode.subsystem.robot.RobotConfig.lerpDownSeconds
@@ -37,10 +38,11 @@ object Robot {
                         blockerPos = OPEN,
                         motorPow = 0.0,
                     )
-                    withTimeout 0.07
+                    withTimeout 0.2
                     withName "SHOOT (open servo)"
                     withEnd {
                         transferLerpStart = Globals.currentTime
+                        Transfer.io.setBlockerPos(OPEN)
                     }
                 ) andThen (
                     Transfer.run {
@@ -66,7 +68,7 @@ object Robot {
          RunCommand {
             Intake.io.setPower(1.0)
             Transfer.io.setPower(0.3)
-            Transfer.io.setBlockerPos(Component.Opening.CLOSED)
+            Transfer.io.setBlockerPos(CLOSED)
         }
     ) withName "intake balls"
 }
@@ -74,8 +76,8 @@ object Robot {
 
 
 @Config object RobotConfig {
-    @JvmField var transferSpeed = 0.85
+    @JvmField var transferSpeed = 0.9
     @JvmField var rapidFireWait = 0.4
-    @JvmField var lerpDownSeconds = 1.0
-    @JvmField var transferSpeedChange = 0.4
+    @JvmField var lerpDownSeconds = 2.0
+    @JvmField var transferSpeedChange = 0.5
 }

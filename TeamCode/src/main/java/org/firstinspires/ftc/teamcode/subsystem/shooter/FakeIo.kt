@@ -133,10 +133,8 @@ class FakeIo: Io {
                     (
                         (
                             Vector2D(
-                                Shooter.flywheelRadius * sin(
-                                    hoodTargetAngle.toDouble()
-                                    - Shooter.flywheelEntrancePhi
-                                ),
+                                ( - 2.8 - Shooter.flywheelRadius) / 2
+                                * sin(hoodTargetAngle.toDouble()),
                                 0
                             ) rotatedBy turretTargetState.position
                         )

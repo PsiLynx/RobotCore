@@ -17,11 +17,12 @@ object Telemetry {
     var lines = arrayListOf<() ->String>()
 
     fun initialize(dsTelem: RealTelemetry?){
-        telemetry = if(dsTelem != null && dsTelem !is FakeTelemetry && !Logger.isReplay()) {
-            MultipleTelemetry(
-                dsTelem,
-                FtcDashboard.getInstance().telemetry
-            )
+        telemetry = if(
+            dsTelem != null
+            && dsTelem !is FakeTelemetry
+            && !Logger.isReplay()
+        ) {
+            dsTelem
         } else {
             FakeTelemetry()
         }

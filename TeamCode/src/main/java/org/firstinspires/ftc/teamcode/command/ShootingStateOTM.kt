@@ -24,8 +24,8 @@ import kotlin.math.sqrt
 
 @Config object ShootingConf {
     @JvmField var targetDepth = 0.0
-    @JvmField var targetHeight = 8.0
-    @JvmField var targetSlope = 0.5
+    @JvmField var targetHeight = 9.0
+    @JvmField var targetSlope = 0.7
 }
 
 class ShootingStateOTM(
