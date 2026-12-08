@@ -23,9 +23,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 @Config object ShootingConf {
-    @JvmField var targetDepth = 2.0
-    @JvmField var targetHeight = 2.0
-    @JvmField var targetSlope = 1.2
+    @JvmField var targetDepth = 0.0
+    @JvmField var targetHeight = 8.0
+    @JvmField var targetSlope = 0.0
 
 }
 
@@ -125,7 +125,8 @@ class ShootingStateOTM(
     fun getGoalPos(
         alliance: Globals.Alliance,
         angle: Rotation2D,
-        side: Globals.Side
+        side: Globals.Side,
+        robotPos: Vector2D
     ): Vector3D {
         val sideMul = if (side == Globals.Side.FAR_SIDE) 1 else -1
         val pivot = Vector3D(
@@ -135,11 +136,16 @@ class ShootingStateOTM(
         )
         val pivotArm = Vector2D(21.45 * sideMul, -1.71) rotatedBy angle
 
+        val fractionalDist = abs(
+            robotPos.y
+            - abs(pivotArm.x)
+
+        ) / ( 72 - Drivetrain.depth / 2 - abs(pivotArm.x) )
 
         val faceVector = Vector2D(
             -ShootingConf.targetDepth * sideMul,
             ShootingConf.targetHeight
-        ) rotatedBy angle
+        ) rotatedBy ( angle * fractionalDist )
 
         // cell target is in the yz plane
         val cellTarget = pivotArm + faceVector
@@ -173,7 +179,8 @@ class ShootingStateOTM(
             Globals.alliance,
             hiveAngle,
             if (pos.y < 0) Globals.Side.AUDIENCE_SIDE
-            else Globals.Side.FAR_SIDE
+            else Globals.Side.FAR_SIDE,
+            Drivetrain.io.position.vector
         ) - (vel * shotTime).threeD
 
         val dist = goal.groundPlane - pos
@@ -230,7 +237,8 @@ class ShootingStateOTM(
             Globals.alliance,
             hiveAngle,
             if (pos.y < 0) Globals.Side.AUDIENCE_SIDE
-            else Globals.Side.FAR_SIDE
+            else Globals.Side.FAR_SIDE,
+            Drivetrain.io.position.vector
         ) - (vel * t).threeD
 
         val dist = goal.groundPlane - pos

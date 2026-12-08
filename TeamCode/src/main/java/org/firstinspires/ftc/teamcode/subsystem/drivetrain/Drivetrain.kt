@@ -5,6 +5,8 @@ import org.firstinspires.ftc.teamcode.util.log
 import kotlin.math.PI
 
 object Drivetrain : Subsystem<Drivetrain, Io>(RealIo(), FakeIo()) {
+    const val width = 15.25
+    const val depth = 15.25
     const val maxVel = 78.0
     const val maxHeadingVel = 4*PI
     const val maxAccel = 140.0

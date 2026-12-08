@@ -5,6 +5,8 @@ class FakeIo : Io {
 
     override fun setFlowerPos(flowerPosition: Io.FlowerPosition) { }
 
+    override val hasBalls: Boolean
+        get() = false
 
     override fun update(deltaTime: Double) { }
 

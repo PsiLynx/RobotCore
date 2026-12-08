@@ -78,15 +78,23 @@ class OpModeTest: TestClass(){
         OpModeRunner(
             object : CommandOpMode() {
                 override fun postSelector() {
-                    Drivetrain.io.position = Pose2D(10, 30, PI/4)
+                    Drivetrain.io.position = Pose2D(10, 20, PI/2)
                     ShootingStateOTM().schedule()
                     (
-                        (
+                        WaitCommand(3)
+                        andThen (
                             While({true},
                                 followPath {
                                     start(10, 30)
-                                    lineTo(50, 70, tangent)
+
+                                    lineTo(10, 45, tangent)
+                                    endVel(0.3)
+                                    lineTo(10, 60, tangent)
+
                                     stop()
+
+                                    lineTo(10, 45, reverseTangent)
+                                    endVel(0.3)
                                     lineTo(10, 30, reverseTangent)
                                     stop()
                                 }
