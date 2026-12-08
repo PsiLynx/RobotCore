@@ -25,7 +25,7 @@ import kotlin.math.sqrt
 @Config object ShootingConf {
     @JvmField var targetDepth = 0.0
     @JvmField var targetHeight = 8.0
-    @JvmField var targetSlope = 0.0
+    @JvmField var targetSlope = 0.5
 
 }
 
@@ -170,10 +170,10 @@ class ShootingStateOTM(
         shotTime: Double
     ): ShotSolution {
         val hiveAngle = (
-                if (pos.y < 0) Rotation2D(degrees(-30))
-                else Rotation2D(degrees(30))
-                )
-        val r = 2.8 / 2 + Shooter.flywheelRadius / 2
+            if (pos.y < 0) Rotation2D(degrees(-30))
+            else Rotation2D(degrees(30))
+        )
+        val r = - (2.8 / 2 + Shooter.flywheelRadius / 2)
 
         val goal = getGoalPos(
             Globals.alliance,
@@ -229,10 +229,10 @@ class ShootingStateOTM(
 
         // same geometry as solveShot, with the converged t as the lead time
         val hiveAngle = (
-                if (pos.y < 0) Rotation2D(degrees(-30))
-                else Rotation2D(degrees(30))
-                )
-        val r = 2.8 / 2 + Shooter.flywheelRadius / 2
+            if (pos.y < 0) Rotation2D(degrees(-30))
+            else Rotation2D(degrees(30))
+        )
+        val r = - ( 2.8 / 2 + Shooter.flywheelRadius / 2 )
         val goal = getGoalPos(
             Globals.alliance,
             hiveAngle,
