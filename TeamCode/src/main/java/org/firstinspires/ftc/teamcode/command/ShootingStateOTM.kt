@@ -26,7 +26,6 @@ import kotlin.math.sqrt
     @JvmField var targetDepth = 0.0
     @JvmField var targetHeight = 8.0
     @JvmField var targetSlope = 0.5
-
 }
 
 class ShootingStateOTM(
@@ -96,6 +95,7 @@ class ShootingStateOTM(
         )
 
 
+        log("target theta") value solution.theta
         log("targetVelocity") value solution.speed
         log("launchAngle") value solution.phi
         log("turret 2d pos") value (
@@ -187,6 +187,7 @@ class ShootingStateOTM(
         val K = dist.mag + r * sin(Shooter.flywheelEntrancePhi)
 
         val deltaZ = goal.z - Shooter.turretOffset.z
+
         val lambda = hypot(K, 2 * deltaZ + targetSlope * K) / hypot(K, deltaZ)
 
         // ell = v * t, the gravity-free path length to the aim point

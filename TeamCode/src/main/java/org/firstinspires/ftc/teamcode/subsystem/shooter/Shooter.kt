@@ -13,15 +13,15 @@ import kotlin.math.PI
 
 object Shooter: Subsystem<Shooter, Io>(RealIo(), FakeIo()) {
 
-    val turretLowerBound = Rotation2D(degrees(-90))
-    val turretUpperBound = Rotation2D(degrees(90))
+    val turretLowerBound = Rotation2D(degrees(90))
+    val turretUpperBound = Rotation2D(degrees(270))
 
-    val hoodMinAngle = Rotation2D(degrees(5))
-    val hoodMaxAngle = Rotation2D(degrees(40))
+    val hoodMinAngle = Rotation2D(degrees(12))
+    val hoodMaxAngle = Rotation2D(degrees(30))
 
-    var turretOffset = Vector3D(0.5, 0, 12)
+    var turretOffset = Vector3D(0.5, 0, 12.5)
     var flywheelRadius = 1.5
-    var flywheelEntrancePhi = degrees(-35)
+    var flywheelEntrancePhi = degrees(41)
 
     override fun update(deltaTime: Double) {
         (

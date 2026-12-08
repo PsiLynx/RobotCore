@@ -36,43 +36,46 @@ object Robot {
                     Transfer.run(
                         blockerPos = OPEN,
                         motorPow = 0.0,
-                    ) withTimeout 0.4
-                      withName "SHOOT (open servo)"
-                      withEnd {
-                         transferLerpStart = Globals.currentTime
-                      }
+                    )
+                    withTimeout 0.07
+                    withName "SHOOT (open servo)"
+                    withEnd {
+                        transferLerpStart = Globals.currentTime
+                    }
                 ) andThen (
                     Transfer.run {
                         io.setPower(
                             transferSpeed
-                                - (transferSpeedChange / lerpDownSeconds)
-                                * (Globals.currentTime - transferLerpStart)
+                            - (transferSpeedChange / lerpDownSeconds)
+                            * (Globals.currentTime - transferLerpStart)
                         )
-                    } withName "SHOOT (lerp)" withTimeout 2
-                ) andThen (Transfer.run(OPEN, 0.7) withName "SHOOT (constant")
+                    }
+                    withName "SHOOT (lerp)"
+                    withTimeout lerpDownSeconds
+                ) andThen (
+                    Transfer.run(OPEN, transferSpeed - transferSpeedChange)
+                    withName "SHOOT (constant)"
+                )
             ) parallelTo Intake.run() withName ""
         ) withTimeout (3) withEnd {
             Transfer.io.setPower(0.0)
             Intake.io.setPower(0.0)
         }
     }
-    fun intake() = DeferredCommand(Intake, Transfer) {
-        InstantCommand {
-            Transfer.io.setBlockerPos(Component.Opening.CLOSED)
-        } andThen RunCommand {
+    fun intake() = (
+         RunCommand {
             Intake.io.setPower(1.0)
-            if (Intake.io.hasBalls) {
-                Transfer.io.setPower(TransferConf.IntakeTransferSpeed)
-            }
+            Transfer.io.setPower(0.3)
+            Transfer.io.setBlockerPos(Component.Opening.CLOSED)
         }
-    } withName "intake balls"
+    ) withName "intake balls"
 }
 
 
 
 @Config object RobotConfig {
-    @JvmField var transferSpeed = 0.9
+    @JvmField var transferSpeed = 0.85
     @JvmField var rapidFireWait = 0.4
-    @JvmField var lerpDownSeconds = 3.0
-    @JvmField var transferSpeedChange = 0.3
+    @JvmField var lerpDownSeconds = 1.0
+    @JvmField var transferSpeedChange = 0.4
 }

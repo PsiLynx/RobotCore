@@ -27,6 +27,13 @@ object FakeFlywheelConfig {
 class FakeIo: Io {
     val SHOT_COOLDOWN = 0.2
     override var hoodTargetAngle = Rotation2D()
+        set(value){
+            field = (
+                if(value > Shooter.hoodMaxAngle) Shooter.hoodMaxAngle
+                else if(value < Shooter.hoodMinAngle) Shooter.hoodMinAngle
+                else value
+            )
+        }
     override var flywheelTargetState = VaState(0.0, 0.0)
     override var positionEstimate = CacheValue<Pose2D>(Pose2D(), -1e10)
 

@@ -21,7 +21,7 @@ import kotlin.math.PI
 class FlywheelTuning: CommandOpMode() {
     override fun preSelector() {
         Drivetrain.io.position = (
-            Pose2D(0, -72, PI / 2) + Pose2D(-15.25, 15.25) / 2
+            Pose2D(0, -72, -PI / 2) + Pose2D(-15.25, 15.25) / 2
         )
         Globals.alliance = Globals.Alliance.RED
     }
