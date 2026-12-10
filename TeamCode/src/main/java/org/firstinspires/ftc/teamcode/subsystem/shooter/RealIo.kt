@@ -27,12 +27,11 @@ import kotlin.math.PI
 
 @Config
 object FlywheelConfig {
-    @JvmField var P = 6.0
+    @JvmField var P = 10.0
     @JvmField var D = 0.0
-    @JvmField var Ka = 0.0
-    @JvmField var Ks = 0.0
-    @JvmField var MAX_VEL = 304.0
-    @JvmField var IN_PER_S_PER_RAD = 30
+    @JvmField var Ka = 0.75
+    @JvmField var MAX_VEL = 360.0
+    @JvmField var IN_PER_S_PER_RAD = -20
 }
 
 @Config
@@ -72,9 +71,9 @@ class RealIo: Io, RealSubsystemIo() {
 
         // hood
         hoodServo.position = (
-            0.1 + (
+            0.25 + (
                 ( hoodTargetAngle - Shooter.hoodMinAngle ).toDouble()
-                * (0.95 - 0.1)
+                * (0.51 - 0.25)
                 / (Shooter.hoodMaxAngle - Shooter.hoodMinAngle).toDouble()
             )
         )
@@ -171,8 +170,8 @@ class RealIo: Io, RealSubsystemIo() {
         lowPassDampening = 0.5
     )
     init {
-        flywheelLeft.encoder = HardwareMap.shooterEncoder(REVERSE, 1.0)
-        flywheelLeft.encoder!!.inPerTick = 1.0 / -2460
+        flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
+        flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
         //turretCamera.build()
         //turretCamera.enable()
     }
@@ -202,7 +201,11 @@ class RealIo: Io, RealSubsystemIo() {
     private var turretCanReachTarget = false
     override var turretTargetState: PvState<Rotation2D> = PvState(Rotation2D(PI), Rotation2D())
         set(value) {
-            var theta = value.position.normalized()
+            Shooter.log("actual target theta") value value.position
+            var theta = Rotation2D( (
+                value.position.normalized().toDouble()
+                + 2 * PI
+            ) % ( 2 * PI ) )
             if (theta > Shooter.turretUpperBound) {
                 theta = Shooter.turretUpperBound
                 turretCanReachTarget = false
@@ -218,19 +221,21 @@ class RealIo: Io, RealSubsystemIo() {
         }
     override var turretUsingFeedback = false
     fun setTurretAngle(angle: Rotation2D){
-        val turretLeftServoPos = 0.78
-        val turretRightServoPos = 0.22
-        turretServo1.position = valMap(
-            angle.normalized().toDouble(),
+        val turretLeftServoPos = 0.24
+        val turretRightServoPos = 0.76
+        val position = valMap(
+            (
+                angle.normalized().toDouble()
+                + 2 * PI
+            ) % ( 2 * PI ),
             Range(Shooter.turretLowerBound.toDouble(), Shooter.turretUpperBound.toDouble()),
-            Range(turretRightServoPos, turretLeftServoPos)
-        ).coerceIn(turretRightServoPos, turretLeftServoPos) + TurretConfig.servo1Offset
-        turretServo2.position = valMap(
-            angle.normalized().toDouble(),
-            Range(Shooter.turretLowerBound.toDouble(), Shooter.turretUpperBound.toDouble()),
-            Range(turretRightServoPos, turretLeftServoPos)
-        ).coerceIn(turretRightServoPos, turretLeftServoPos) + TurretConfig.servo2Offset
-        Shooter.log("turret servo angle") value turretServo1.position
+            Range(turretLeftServoPos, turretRightServoPos)
+        ).coerceIn(turretLeftServoPos, turretRightServoPos)
+
+        turretServo1.position = position + TurretConfig.servo1Offset
+        turretServo2.position = position + TurretConfig.servo2Offset
+
+        Shooter.log("turret servo angle") value position
         // turretUsingFeedback = false
     }
 

@@ -52,10 +52,8 @@ object CommandScheduler {
 
     private fun updateCommands(deltaTime: Double) {
         var i = 0
-        println("updating commands...")
         while(i < commands.size){
             val command = commands[i]
-            println(command.name().toString() + ", " + command.priority)
 
             command.execute()
             command.requirements.forEach {
@@ -69,7 +67,6 @@ object CommandScheduler {
             }
             else { i ++ }
         }
-        println()
     }
     private fun updateTriggers() {
         triggers.forEach {

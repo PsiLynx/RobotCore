@@ -78,8 +78,11 @@ class OpModeTest: TestClass(){
         OpModeRunner(
             object : CommandOpMode() {
                 override fun postSelector() {
-                    Drivetrain.io.position = Pose2D(10, 20, PI/2)
+                    Globals.alliance = Globals.Alliance.RED
+                    Drivetrain.io.position = Pose2D(-15/2, -72+15/2, PI/2)
                     ShootingStateOTM().schedule()
+                    While({true}, Robot.kickBalls()).schedule()
+                    /*
                     (
                         WaitCommand(3)
                         andThen (
@@ -106,6 +109,7 @@ class OpModeTest: TestClass(){
                             }
                         )
                     ).schedule()
+                     */
 
                 }
             }
