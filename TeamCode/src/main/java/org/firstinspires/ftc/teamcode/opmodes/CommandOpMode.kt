@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.sim.FakeTimer
 import org.firstinspires.ftc.teamcode.sim.SimulatedPollen
 import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 import org.firstinspires.ftc.teamcode.util.Globals
+import org.firstinspires.ftc.teamcode.util.Globals.Side
 import org.firstinspires.ftc.teamcode.util.SelectorInput
 import org.firstinspires.ftc.teamcode.util.log
 import org.psilynx.psikit.core.Logger
@@ -116,6 +117,11 @@ abstract class CommandOpMode: LinearOpMode() {
             })
             Logger.periodicAfterUser(0.0, 0.0)
         }
+
+        Globals.HiveState.side = (
+            if(Globals.alliance == Globals.Alliance.RED) Side.AUDIENCE_SIDE
+            else Side.FAR_SIDE
+        )
 
         postSelector()
 //        if(Globals.unitTesting == true) {

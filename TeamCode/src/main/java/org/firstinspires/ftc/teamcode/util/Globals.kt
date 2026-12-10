@@ -15,6 +15,12 @@ object Globals {
 
     val artifactDiameter = 5
 
+    object HiveState {
+        var tipping = false
+        var tippingTo = Side.AUDIENCE_SIDE
+        var side = Side.AUDIENCE_SIDE
+    }
+
     var fake = false
     var unitTesting = false
     var logReplay = false

@@ -72,6 +72,7 @@ class StateMachine(name: String): Command(name = { name }), Collection<StateMach
 
         infix fun switchTo(state: State) =
             Transition(state, this::finished).also { transitions.add(it) }
+
     }
 
     class Transition(val state: State, private val completed: () -> Boolean, condition: () -> Boolean = completed) {
