@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystem.internal.RealSubsystemIo
 import org.firstinspires.ftc.teamcode.util.CacheValue
 import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.util.log
+import org.firstinspires.ftc.teamcode.geometry.fromSDKPose3D
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection
@@ -161,6 +162,21 @@ class RealIo: Io, RealSubsystemIo() {
             }
             if (closest != null && closest.robotPose.orientation.pitch < -67 && closest.robotPose.orientation.pitch > -80) {
                 Globals.HiveState.tipping = true
+                positionEstimate = CacheValue(
+                    closest.robotPose.fromSDKPose3D()
+                        - (
+                        Vector2D(4.03, 0)
+                            rotatedBy (
+                            turretTargetState.position
+                                + Drivetrain.io.position.heading
+                            )
+                        )
+                        - (
+                        Shooter.turretOffset.groundPlane
+                            rotatedBy Drivetrain.io.position.heading
+                        )
+                        - turretTargetState.position
+                )
             }
             else {
                 Globals.HiveState.tipping = false
