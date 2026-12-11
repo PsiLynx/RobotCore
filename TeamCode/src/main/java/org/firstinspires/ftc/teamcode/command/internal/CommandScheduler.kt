@@ -105,6 +105,9 @@ object CommandScheduler {
             log("time") value currentTime
             log("voltage") value robotVoltage
         }
+        Globals.HiveState.apply {
+            log("tipping") value tipping
+        }
     }
 
     fun end() {

@@ -114,7 +114,7 @@ class RealIo: Io, RealSubsystemIo() {
             setTurretAngle(turretTargetState.position)
         }
 
-        val detections = ArrayList<AprilTagDetection>()
+        val detections = ArrayList<AprilTagClusterDetection>()
 
         Shooter.log("num detections") value (
             turretCamera.detections?.size?.toString() ?: "Null"
@@ -139,45 +139,27 @@ class RealIo: Io, RealSubsystemIo() {
             detections.add(tag)
             Shooter.log("detections/$i/name") value tag.metadata.name
             Shooter.log("detections/$i/short name") value tag.metadata.shortName
-            Shooter.log("detections/$i/pitch") value tag.ftcPose.pitch
-            Shooter.log("detections/$i/range") value tag.ftcPose.range
+//            Shooter.log("detections/$i/pitch") value tag.ftcPose.pitch
+//            Shooter.log("detections/$i/yaw") value tag.ftcPose.yaw
+//            Shooter.log("detections/$i/range") value tag.ftcPose.range
+//            Shooter.log("detections/$i/roll") value tag.ftcPose.roll
+            Shooter.log("detections/$i/pitch") value tag.robotPose.orientation.pitch
+            Shooter.log("detections/$i/yaw") value tag.robotPose.orientation.yaw
+            Shooter.log("detections/$i/roll") value tag.robotPose.orientation.roll
             Shooter.log("detections/$i/pose") value (
                 tag.robotPose?.fromSDKPose3D()?.toString() ?: "null"
             )
 
         }
 
-        if(detections.isNotEmpty()){
-            val est = detections.fold(Pose2D()) { acc, tag ->
-                if(tag.ftcPose.pitch + cameraPitch < 25){
-                    acc
-                } else (
-                    acc + Pose2D(
-                        tag.robotPose.position.x,
-                        tag.robotPose.position.y,
-                        tag.robotPose.orientation.yaw
-                    )
-                )
-            } / detections.size
-            if( est !== Pose2D() ){
-                positionEstimate = CacheValue(
-                    est
-                    - (
-                        Vector2D(4.03, 0)
-                        rotatedBy (
-                            turretTargetState.position
-                            + Drivetrain.io.position.heading
-                        )
-                    )
-                    - (
-                        Shooter.turretOffset.groundPlane
-                        rotatedBy Drivetrain.io.position.heading
-                    )
-                    - turretTargetState.position
-                )
+        if (detections.isNotEmpty()) {
+//            val closest = detections.minBy { it.ftcPose.range }
+            val closest = if (Drivetrain.io.position.y > 0) {
+                detections.firstOrNull { it.metadata.name.contains("AUDIENCE") }
+            } else {
+                detections.firstOrNull { it.metadata.name.contains("SCORING") }
             }
-            val closest = detections.minBy { it.ftcPose.range }
-            if(closest.ftcPose.pitch + cameraPitch > 25) {
+            if (closest != null && closest.robotPose.orientation.pitch < -67 && closest.robotPose.orientation.pitch > -80) {
                 Globals.HiveState.tipping = true
             }
             else {
