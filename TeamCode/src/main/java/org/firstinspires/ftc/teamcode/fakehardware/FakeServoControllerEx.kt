@@ -17,6 +17,14 @@ class FakeServoControllerEx: ServoControllerEx {
         TODO("Not yet implemented")
     }
     override fun setServoType(servo: Int, servoType: ServoConfigurationType?){}
+    override fun setPulseWidth(servo: Int, usWidth: Double) {
+        TODO("Not yet implemented")
+    }
+
+    override fun getPulseWidth(servo: Int): Double {
+        TODO("Not yet implemented")
+    }
+
     override fun pwmEnable() { }
     override fun pwmDisable() { }
     override fun getPwmStatus(): ServoController.PwmStatus? {
@@ -26,6 +34,11 @@ class FakeServoControllerEx: ServoControllerEx {
     override fun getServoPosition(servo: Int): Double {
         TODO("Not yet implemented")
     }
+
+    override fun forgetLastKnownPosition(servo: Int) {
+        TODO("Not yet implemented")
+    }
+
     override fun getManufacturer(): HardwareDevice.Manufacturer? {
         TODO("Not yet implemented")
     }

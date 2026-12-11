@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystem.shooter
 
 import com.acmerobotics.dashboard.config.Config
-import org.firstinspires.ftc.teamcode.geometry.fromSDKPose
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
 import org.firstinspires.ftc.teamcode.component.Component.Direction.FORWARD
@@ -23,7 +22,9 @@ import org.firstinspires.ftc.teamcode.subsystem.internal.RealSubsystemIo
 import org.firstinspires.ftc.teamcode.util.CacheValue
 import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.util.log
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection
 import kotlin.math.PI
 
 @Config
@@ -119,29 +120,28 @@ class RealIo: Io, RealSubsystemIo() {
             turretCamera.detections?.size?.toString() ?: "Null"
         )
 
-        val copy = turretCamera.detections?.toList() ?: listOf()
-        for(i in copy.indices){
-            val tag = copy.get(i)
-            if(tag == null) continue
-            print("saw tag ${tag.id}")
-            if(tag.robotPose == null) continue
-            if(
+        turretCamera.detections?.withIndex()?.forEach { (i, tag) ->
+            if (tag !is AprilTagClusterDetection) return@forEach
+            print("saw tag ${tag.metadata.name}")
+            if (tag.robotPose == null) return@forEach
+            if (
                 (
                     Globals.alliance == Globals.Alliance.RED
-                    && ! (tag.id > 29 && tag.id < 38)
+                    && tag.metadata.name[0] == 'B'
                 )
                 || (
                     Globals.alliance == Globals.Alliance.BLUE
-                    && ! (tag.id > 37 && tag.id < 42)
+                    && tag.metadata.name[0] == 'R'
                 )
 
-            ) continue
+            ) return@forEach
 
             detections.add(tag)
-            Shooter.log("detections/i/id") value tag.id
-            Shooter.log("detections/i/pitch") value tag.ftcPose.pitch
-            Shooter.log("detections/i/range") value tag.ftcPose.range
-            Shooter.log("detections/i/pose") value (
+            Shooter.log("detections/$i/name") value tag.metadata.name
+            Shooter.log("detections/$i/short name") value tag.metadata.shortName
+            Shooter.log("detections/$i/pitch") value tag.ftcPose.pitch
+            Shooter.log("detections/$i/range") value tag.ftcPose.range
+            Shooter.log("detections/$i/pose") value (
                 tag.robotPose?.fromSDKPose3D()?.toString() ?: "null"
             )
 
