@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystem.shooter
 
 import com.acmerobotics.dashboard.config.Config
+import org.firstinspires.ftc.teamcode.geometry.fromSDKPose
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles
-import org.firstinspires.ftc.teamcode.command.ShootingConf
 import org.firstinspires.ftc.teamcode.component.Component.Direction.FORWARD
 import org.firstinspires.ftc.teamcode.component.Component.Direction.REVERSE
 import org.firstinspires.ftc.teamcode.component.Servo
@@ -15,14 +15,15 @@ import org.firstinspires.ftc.teamcode.geometry.Range
 import org.firstinspires.ftc.teamcode.geometry.Rotation2D
 import org.firstinspires.ftc.teamcode.geometry.Vector2D
 import org.firstinspires.ftc.teamcode.geometry.Vector3D
+import org.firstinspires.ftc.teamcode.geometry.fromSDKPose3D
 import org.firstinspires.ftc.teamcode.geometry.valMap
 import org.firstinspires.ftc.teamcode.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.subsystem.internal.RealSubsystemIo
-import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import org.firstinspires.ftc.teamcode.util.CacheValue
-import org.firstinspires.ftc.teamcode.util.degrees
+import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.util.log
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection
 import kotlin.math.PI
 
 @Config
@@ -47,23 +48,20 @@ object TurretConfig {
 
 class RealIo: Io, RealSubsystemIo() {
 
+    val cameraPitch = 37.5
     // camera
-    /*
     val turretCamera = HardwareMap.turretCamera(
         Vector2D(1280, 720),
         Vector3D(0, 0, 0),
         YawPitchRollAngles(
             AngleUnit.DEGREES,
-            0.0, 37.5, 0.0, 0L
+            0.0, cameraPitch, 90.0, 0L
         ),
         arrayOf(
             907.1245535, 909.8575333, 635.9724113, 368.9964039
         )
 
     )
-
-     */
-
     override var positionEstimate = CacheValue<Pose2D>(Pose2D(), -1e10)
 
     override fun update(deltaTime: Double) {
@@ -115,38 +113,78 @@ class RealIo: Io, RealSubsystemIo() {
             setTurretAngle(turretTargetState.position)
         }
 
-        /*
-        log("detections") value (
-            turretCamera.detections?.size?.toString() ?: "null"
+        val detections = ArrayList<AprilTagDetection>()
+
+        Shooter.log("num detections") value (
+            turretCamera.detections?.size?.toString() ?: "Null"
         )
 
-        turretCamera.detections?.forEach { tag ->
-            if(tag == null || tag.robotPose == null) return@forEach
-            print("detection! ${tag.id}")
-
-            positionEstimate = CacheValue(
-                Pose2D(
-                    tag.robotPose.position.x,
-                    tag.robotPose.position.y,
-                    tag.robotPose.orientation.yaw
-                ) - (
-                    Vector2D(4.03, 0)
-                    rotatedBy (
-                        turretTargetState.position
-                        + Drivetrain.io.position.heading
-
-                    )
-                ) - (
-                    ShootingConf.turretOffset.groundPlane
-                    rotatedBy Drivetrain.io.position.heading
+        val copy = turretCamera.detections?.toList() ?: listOf()
+        for(i in copy.indices){
+            val tag = copy.get(i)
+            if(tag == null) continue
+            print("saw tag ${tag.id}")
+            if(tag.robotPose == null) continue
+            if(
+                (
+                    Globals.alliance == Globals.Alliance.RED
+                    && ! (tag.id > 29 && tag.id < 38)
                 )
-                - (
-                    turretTargetState.position
+                || (
+                    Globals.alliance == Globals.Alliance.BLUE
+                    && ! (tag.id > 37 && tag.id < 42)
                 )
+
+            ) continue
+
+            detections.add(tag)
+            Shooter.log("detections/i/id") value tag.id
+            Shooter.log("detections/i/pitch") value tag.ftcPose.pitch
+            Shooter.log("detections/i/range") value tag.ftcPose.range
+            Shooter.log("detections/i/pose") value (
+                tag.robotPose?.fromSDKPose3D()?.toString() ?: "null"
             )
 
         }
-         */
+
+        if(detections.isNotEmpty()){
+            val est = detections.fold(Pose2D()) { acc, tag ->
+                if(tag.ftcPose.pitch + cameraPitch < 25){
+                    acc
+                } else (
+                    acc + Pose2D(
+                        tag.robotPose.position.x,
+                        tag.robotPose.position.y,
+                        tag.robotPose.orientation.yaw
+                    )
+                )
+            } / detections.size
+            if( est !== Pose2D() ){
+                positionEstimate = CacheValue(
+                    est
+                    - (
+                        Vector2D(4.03, 0)
+                        rotatedBy (
+                            turretTargetState.position
+                            + Drivetrain.io.position.heading
+                        )
+                    )
+                    - (
+                        Shooter.turretOffset.groundPlane
+                        rotatedBy Drivetrain.io.position.heading
+                    )
+                    - turretTargetState.position
+                )
+            }
+            val closest = detections.minBy { it.ftcPose.range }
+            if(closest.ftcPose.pitch + cameraPitch > 25) {
+                Globals.HiveState.tipping = true
+            }
+            else {
+                Globals.HiveState.tipping = false
+            }
+        }
+
     }
 
     // hood
@@ -172,8 +210,8 @@ class RealIo: Io, RealSubsystemIo() {
     init {
         flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
         flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
-        //turretCamera.build()
-        //turretCamera.enable()
+        turretCamera.build()
+        turretCamera.enable()
     }
 
     override var flywheelTargetState: VaState<State.DoubleState>

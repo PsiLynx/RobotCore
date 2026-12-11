@@ -70,6 +70,10 @@ object Robot {
             Transfer.io.setPower(0.3)
             Transfer.io.setBlockerPos(CLOSED)
         }
+        withEnd {
+             Intake.io.setPower(0.0)
+             Transfer.io.setPower(0.0)
+        }
     ) withName "intake balls"
 }
 

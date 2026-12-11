@@ -44,26 +44,7 @@ class RamseteCommand(
                 Drivetrain.io.acceleration
             )
         )
-        log("path") value (
-            Array(path.numSegments) { it }.map { i ->
-                Array(11) {
-                    (
-                        path[i].point(it / 10.0)
-                        + path[i].targetHeading(it / 10.0)
-                    )
-                }.toList()
-            }.flatten<Pose2D>().toTypedArray()
-        )
-        Array(path.numSegments) { it }.map { i ->
-            log("path/segment $i") value (
-                Array(11) {
-                    (
-                        path[i].point(it / 10.0)
-                        + path[i].targetHeading(it / 10.0)
-                    )
-                }.toList()
-            ).toTypedArray()
-        }
+        path.log()
     }
 
     override fun isFinished() = pathFinished(path.numSegments - 1)

@@ -302,4 +302,23 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
             + "]"
     )
 
+    fun log() {
+        log("path") value (
+            Array(numSegments) { it }.map { i ->
+                Array(11) {(
+                    this[i].point(it / 10.0)
+                    + this[i].targetHeading(it / 10.0)
+                )}.toList()
+            }.flatten<Pose2D>().toTypedArray()
+        )
+        Array(numSegments) { it }.map { i ->
+            log("path/segment $i") value (
+                Array(11) {(
+                    this[i].point(it / 10.0)
+                    + this[i].targetHeading(it / 10.0)
+                )}.toList()
+            ).toTypedArray()
+        }
+    }
+
 }

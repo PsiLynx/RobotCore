@@ -41,7 +41,6 @@ class Camera(
     val detections: ArrayList<AprilTagDetection?>?
         get() = aprilTagProcessor.detections
 
-    val robotPose = Pose2D()
     fun enable() {
         visionPortal.setProcessorEnabled(aprilTagProcessor, true)
     }

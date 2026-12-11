@@ -36,9 +36,7 @@ class FlywheelTuning: CommandOpMode() {
         driver.apply {
             leftBumper.whileTrue(Transfer.run(Component.Opening.CLOSED, 0.8) parallelTo Intake.run())
 
-            leftTrigger.whileTrue(
-                Robot.intake()
-            )
+            leftTrigger.whileTrue(Robot.intake())
 
             rightBumper.onTrue(flywheelCycle.nextCommand())
 

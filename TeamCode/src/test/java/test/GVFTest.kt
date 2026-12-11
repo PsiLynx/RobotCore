@@ -2,11 +2,10 @@ package test
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
-import org.firstinspires.ftc.teamcode.command.FollowPathCommand
+import org.firstinspires.ftc.teamcode.command.GvfCommand
 import org.firstinspires.ftc.teamcode.command.internal.CommandScheduler
 import org.firstinspires.ftc.teamcode.command.internal.RunCommand
 import org.firstinspires.ftc.teamcode.fakehardware.FakeHardwareMap
-import org.firstinspires.ftc.teamcode.fakehardware.FakePinpoint
 import org.firstinspires.ftc.teamcode.gvf.Circle
 import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.forward
 import org.firstinspires.ftc.teamcode.gvf.Line
@@ -21,13 +20,12 @@ import org.firstinspires.ftc.teamcode.sim.TestClass
 import org.firstinspires.ftc.teamcode.util.OpModeRunner
 import org.firstinspires.ftc.teamcode.geometry.Vector2D
 import org.firstinspires.ftc.teamcode.gvf.Arc
-import org.firstinspires.ftc.teamcode.gvf.HeadingType
 import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.constant
 import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.tangent
+import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.util.degrees
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.opencv.imgproc.Imgproc.circle
 import org.psilynx.psikit.core.Logger
 import org.psilynx.psikit.ftc.OpModeControls
 import org.robolectric.RobolectricTestRunner
@@ -137,7 +135,6 @@ class GVFTest: TestClass() {
         }
     }
 
-    /*
     @Test fun circleTest(){
 //        test(
 //            Path(arrayListOf(
@@ -233,7 +230,7 @@ class GVFTest: TestClass() {
         println("testing gvf")
         Drivetrain.reset()
         Drivetrain.io.position = Pose2D(0.01, 0.01, PI / 2)
-        val command = FollowPathCommand(path)
+        val command = GvfCommand(path)
 
         command.schedule()
         RunCommand {
@@ -255,6 +252,5 @@ class GVFTest: TestClass() {
 
         }.schedule()
     }
-     */
 
 }

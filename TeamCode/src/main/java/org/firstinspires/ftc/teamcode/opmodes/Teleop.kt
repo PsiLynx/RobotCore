@@ -36,6 +36,7 @@ class Teleop: CommandOpMode() {
                 Pose2D(0, -72, PI / 2) + Pose2D(-15.25, 15.25) / 2
                 )
         Globals.alliance = Globals.Alliance.RED
+        Shooter
     }
 
     override fun postSelector() {
@@ -63,16 +64,15 @@ class Teleop: CommandOpMode() {
         Shooter.justUpdate().schedule()
         driver.apply {
 
-            leftBumper.whileTrue(Intake.run() parallelTo Transfer.run(Component.Opening.CLOSED, 1.0))
-
-            leftTrigger.whileTrue(
-                Robot.intake()
-            )
+            leftBumper.whileTrue(Robot.intake())
 
             rightBumper.onTrue(flywheelCycle.nextCommand())
             rightTrigger.whileTrue(Robot.kickBalls())
 
-            x.whileTrue(Intake.run(motorPow = -1.0))
+            x.whileTrue(
+                Intake.run(motorPow = -1.0)
+                parallelTo Transfer.run(motorPow = -1.0)
+            )
             y.onTrue(InstantCommand {
                 if(Shooter.io.positionEstimate.age() < 0.5)
                 Drivetrain.io.position = Shooter.io.positionEstimate.value

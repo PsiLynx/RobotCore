@@ -1,22 +1,11 @@
 package test
 
-import org.firstinspires.ftc.teamcode.command.FollowPathCommand
-import org.firstinspires.ftc.teamcode.command.internal.CommandScheduler
-import org.firstinspires.ftc.teamcode.fakehardware.FakePinpoint
-import org.firstinspires.ftc.teamcode.gvf.HeadingType.Companion.forward
-import org.firstinspires.ftc.teamcode.gvf.Path
-import org.firstinspires.ftc.teamcode.gvf.path
-import org.firstinspires.ftc.teamcode.hardware.HardwareMap
-import org.firstinspires.ftc.teamcode.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.sim.TestClass
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.psilynx.psikit.ftc.HardwareMapWrapper
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.Random
-import kotlin.math.PI
 
 
 @Config(shadows = [ShadowAppUtil::class])
@@ -76,7 +65,7 @@ class CoarseGVFTest: TestClass() {
         CommandScheduler.reset()
         Drivetrain.reset()
         Drivetrain.io.position = Pose2D(0.01, 0.01, PI / 2)
-        val command = FollowPathCommand(path)
+        val command = GvfCommand(path)
 
         command.schedule()
 
