@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmodes.autonomus
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
-import org.firstinspires.ftc.teamcode.command.internal.RunCommand
+import org.firstinspires.ftc.teamcode.command.ShootingStateOTM
+import org.firstinspires.ftc.teamcode.command.internal.StateMachine
 import org.firstinspires.ftc.teamcode.command.internal.WaitCommand
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.gvf.HeadingType
@@ -11,113 +12,116 @@ import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.subsystem.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystem.intake.Io
 import org.firstinspires.ftc.teamcode.subsystem.robot.Robot
+import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
-import org.firstinspires.ftc.teamcode.subsystem.transfer.Transfer
 import kotlin.math.PI
 
 @Autonomous
 class ThreeTip: CommandOpMode() {
-    override fun postSelector() {
-        Drivetrain.io.position = Pose2D(-64, -64, -PI/2)
-        RunCommand {
-            Thread.sleep(10)
-            Telemetry.write("REMOVE SLEEP")
-        }.schedule()
+    lateinit var machine: StateMachine
+    override fun preSelector() {
+        println("${System.nanoTime()/1.0e9} started pre selector")
+        Drivetrain.io.position = Pose2D(-34, -60.8, -PI/2)
         fun flowerIntake() = (
             Intake.runOnce {
                 io.setFlowerPos(Io.FlowerPosition.DOWN)
             }
             andThen WaitCommand(1)
             andThen (Drivetrain.powers(0.5) withTimeout 0.5)
-            andThen WaitCommand(1)
-            andThen (Drivetrain.powers(-0.2) withTimeout 0.5)
-            andThen (Drivetrain.powers(0.3) withTimeout 0.5)
-            andThen Intake.runOnce {
-                io.setFlowerPos(Io.FlowerPosition.UP)
-            }
         ) racesWith Robot.intake()
 
-        val machine = autoStateMachine(
+        machine = autoStateMachine(
             shootPreloadsC = (
-                    WaitCommand(1)
-                    andThen Robot.kickBalls()
+                WaitCommand(0.01)
+                andThen WaitCommand(2)
+                andThen Robot.kickBalls()
             ),
             intakeGardenC = (
-                (Drivetrain.powers(0.5) withTimeout 0.7)
-                andThen WaitCommand(0.3)
-                andThen (Drivetrain.powers(-0.5) withTimeout 0.3)
-                andThen (Drivetrain.powers(0.5) withTimeout 0.7)
+                followPath {
+                    start(-24-7.5, -64)
+                    curveTo(
+                        0, 15,
+                        0, -15,
+                        -66, -57,
+                        HeadingType.constant(-PI/2)
+                    )
+                    endVel(0.1)
+                }
+                andThen (Drivetrain.powers(0.5) withTimeout 1)
+                andThen (Drivetrain.powers(-0.4) withTimeout 0.5)
             ) racesWith Robot.intake(),
 
             driveToFarFlowerC = (
                 followPath {
                     start(-64, -64)
                     curveTo(
-                        0, -20,
                         0, 20,
-                        -12, 36,
-                        HeadingType.constant(-PI/2)
+                        0, 40,
+                        -36, 12,
+                        HeadingType.constant(PI/2)
+                    )
+                    curveTo(
+                        0, 20,
+                        0, 15,
+                        -24, 52,
+                        HeadingType.constant(PI/2)
                     )
                 }
-                andThen (
-                    Drivetrain.headingLock(PI/2) withTimeout 3
-                )
             ),
 
             driveToShootGardenFrontC = followPath {
                 start(-64, -64)
-                lineTo(-24, -52, HeadingType.constant(-PI/2))
+                lineTo(
+                    -24, -52,
+                    HeadingType.linear(3*PI/2, PI)
+                )
             },
             shootGardenFrontC = Robot.kickBalls(),
             fault_driveToFarFlowerC = (
                 followPath {
                     start(-24, -52)
                     curveTo(
-                        -10, 0,
+                        -20, 0,
                         0, 20,
-                        -36, 0,
-                        HeadingType.constant(-PI/2)
+                        -40, 0,
+                        HeadingType.constant(PI/2)
                     )
                     curveTo(
+                        0, 30,
                         0, 20,
-                        10, 0,
                         -24, 52,
-                        HeadingType.reverseTangent
+                        HeadingType.constant(PI/2)
                     )
                 }
-                andThen (
-                    Drivetrain.headingLock(PI/2) withTimeout 3
-                )
             ),
 
             shootGardenFarC = Robot.kickBalls(),
             scoreFarFlowerC = (
-                flowerIntake() andThen Robot.kickBalls()
+                flowerIntake()
+                andThen Robot.kickBalls()
+                andThen (Drivetrain.powers(-0.5) withTimeout 0.5)
+                andThen Intake.runOnce {
+                    io.setFlowerPos(Io.FlowerPosition.UP)
+                }
             ),
 
-            intakeOffPartner_monitorHiveC = followPath {
+            intakeCloseFlower_monitorHiveC = followPath {
                 start(-24, 60)
                 curveTo(
-                     0, -20,
+                    -20, 0,
                     0, -20,
-                    -36, 36,
-                    HeadingType.constant(PI/2)
+                    -36, 24,
+                    HeadingType.constant(PI)
                 )
             },
-            intakeOffPartnerC = (
+            intakeCloseFlowerC = (
                 followPath {
                     start(-24, 60)
                     curveTo(
-                        0, -20,
-                        0, -20,
-                        -36, 30,
-                        HeadingType.constant(PI/2)
-                    )
-                    curveTo(
-                        0, -20,
                         -20, 0,
-                        -64, -15,
-                        HeadingType.constant(PI/2)
+                        -20, 0,
+                        -48, -24,
+                        HeadingType.constant(PI)
                     )
                 }
                 andThen (
@@ -127,8 +131,9 @@ class ThreeTip: CommandOpMode() {
                 )
             ),
 
-            scorePartnerInFarHiveC = followPath {
-                start(-64, 0)
+            /*
+            scoreCloseFlowerInFarHiveC = followPath {
+                start(-64, 6)
                 curveTo(
                     20, -5,
                     20, 0,
@@ -136,8 +141,9 @@ class ThreeTip: CommandOpMode() {
                     HeadingType.constant(PI/2)
                 )
             } andThen Robot.kickBalls(),
+
             scorePartnerInCloseHiveC = followPath {
-                start(-64, 20)
+                start(-64, 6)
                 curveTo(
                     0, -20,
                     0, -20,
@@ -155,7 +161,7 @@ class ThreeTip: CommandOpMode() {
 
             intakeCloseFlowerFromCloseHiveC = (
                 followPath {
-                    start(-24, 52)
+                    start(-24, -52)
                     curveTo(
                         -20, 0,
                         -20, 0,
@@ -186,6 +192,7 @@ class ThreeTip: CommandOpMode() {
                 }
                 andThen flowerIntake()
             ),
+             */
             scoreCloseFlowerInCloseHiveC = (
                 (
                     WaitCommand(0.5)
@@ -222,9 +229,9 @@ class ThreeTip: CommandOpMode() {
             parkFromCloseC = followPath {
                 start(-24, -52)
                 curveTo(
-                    -20, 0,
-                    -20, 0,
-                    -62, -52,
+                    -30, 0,
+                    -40, 0,
+                    -62, 52,
                     HeadingType.constant(PI)
                 )
             },
@@ -239,7 +246,14 @@ class ThreeTip: CommandOpMode() {
 
             }
         )
-        machine.schedule()
+        this.telemetry.addLine("READY!!!!")
 
+        println("${System.nanoTime()/1.0e9} ended pre selector")
+    }
+
+    override fun postSelector() {
+        ShootingStateOTM().schedule()
+        Drivetrain.justUpdate().schedule()
+        machine.schedule()
     }
 }

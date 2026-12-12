@@ -30,10 +30,10 @@ class RealIo: Io, RealSubsystemIo() {
         lastVelocity = velocity
     }
 
-    private val frontLeft  = HardwareMap.frontLeft (FORWARD)
-    private val backLeft   = HardwareMap.backLeft  (FORWARD)
-    private val frontRight = HardwareMap.frontRight(REVERSE)
-    private val backRight  = HardwareMap.backRight (REVERSE)
+    private val frontLeft  = HardwareMap.frontLeft (REVERSE)
+    private val backLeft   = HardwareMap.backLeft  (REVERSE)
+    private val frontRight = HardwareMap.frontRight(FORWARD)
+    private val backRight  = HardwareMap.backRight (FORWARD)
 
     private val octoQuad = HardwareMap.octoQuad(
         xPort = 1,
@@ -81,10 +81,10 @@ class RealIo: Io, RealSubsystemIo() {
     override fun drivePowers(speeds: ChassisSpeeds) {
         powers = speeds
         with(speeds) {
-            frontLeft.power = vy - vx + vTheta
-            backLeft.power = vy + vx + vTheta
-            frontRight.power = vy + vx - vTheta
-            backRight.power = vy - vx - vTheta
+            frontLeft.power = vy + vx - vTheta
+            backLeft.power = vy - vx - vTheta
+            frontRight.power = vy - vx + vTheta
+            backRight.power = vy + vx + vTheta
         }
     }
 

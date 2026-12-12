@@ -32,7 +32,7 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
 
     val numSegments = pathSegments.size
 
-    lateinit var motionProfile: LerpedConstrainedMP
+    //lateinit var motionProfile: LerpedConstrainedMP
 
     operator fun get(i: Int): PathSegment =
         if (i >= numSegments) throw IndexOutOfBoundsException(
@@ -50,6 +50,7 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
         a_max: Double,
         d_max: Double,
     ){
+        /*
         motionProfile = LerpedConstrainedMP(
             pathSegments[0].v_0 * max_vel + 0.0001,// this is to make sure that
             pathSegments.last().v_f * max_vel + 0.0001,// stuff is non-zero
@@ -84,11 +85,13 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
                 },
             )
         )
+         */
     }
 
     fun targetPosVelAndAccel(
         position: Pose2D,
     ): Triple<Pose2D, Pose2D, Pose2D> {
+        /*
         val closestT = currentPath.closestT(position.vector)
         val closestPoint = (
             currentPath.point(closestT)
@@ -155,6 +158,8 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
             targetVel,
             targetAccel
         )
+         */
+        TODO("buns mp crap I hate you die")
     }
     fun gvfPowers(position: Pose2D, velocity: Pose2D): List<Pose2D> {
         var closestT = currentPath.closestT(position.vector)

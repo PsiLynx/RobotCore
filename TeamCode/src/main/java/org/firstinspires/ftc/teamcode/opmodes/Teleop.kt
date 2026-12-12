@@ -32,9 +32,6 @@ import kotlin.math.PI
 class Teleop: CommandOpMode() {
 
     override fun preSelector() {
-        Drivetrain.io.position = (
-                Pose2D(0, -72, PI / 2) + Pose2D(-15.25, 15.25) / 2
-                )
         Globals.alliance = Globals.Alliance.RED
         Shooter
     }
@@ -82,8 +79,7 @@ class Teleop: CommandOpMode() {
                 }
             })
             b.onTrue(
-                Drivetrain.resetInCorner()
-                andThen Drivetrain.resetInCorner()
+                Drivetrain.resetInCorner(dtControl)
             )
 
 

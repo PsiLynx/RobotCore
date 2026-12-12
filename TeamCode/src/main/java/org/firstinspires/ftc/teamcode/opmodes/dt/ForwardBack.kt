@@ -11,8 +11,6 @@ import org.firstinspires.ftc.teamcode.opmodes.CommandOpMode
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
-import org.firstinspires.ftc.teamcode.subsystem.intake.Intake
-import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import kotlin.math.PI
 
 @TeleOp(name = "forward / back", group = "a")
@@ -35,10 +33,6 @@ class ForwardBack: CommandOpMode() {
 
         driver.y.onTrue(forward)
         driver.a.onTrue(back)
-        driver.rightTrigger.onTrue(CyclicalCommand(
-            Shooter.io.flywheelStop() parallelTo Intake.stop(),
-            Shooter.io.flywheelFullSend() parallelTo Intake.run()
-        ).nextCommand())
 
         Drivetrain.justUpdate().schedule()
 
@@ -47,13 +41,12 @@ class ForwardBack: CommandOpMode() {
         Telemetry.update()
 
         Telemetry.addAll {
-            "pos" ids Drivetrain::position
+            "pos" ids Drivetrain.io::position
             "y"   ids { Drivetrain.io.position.y }
             "x"   ids { Drivetrain.io.position.x }
             "h"   ids { Drivetrain.io.position.heading }
             ""    ids CommandScheduler::status
         }
-        Telemetry.justUpdate().schedule()
         println("initialized")
     }
 }

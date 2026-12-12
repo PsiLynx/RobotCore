@@ -53,6 +53,7 @@ class RealIo: Io, RealSubsystemIo() {
 
     val cameraPitch = 37.5
     // camera
+    /*
     val turretCamera = HardwareMap.turretCamera(
         Vector2D(1280, 720),
         Vector3D(0, 0, 0),
@@ -65,6 +66,8 @@ class RealIo: Io, RealSubsystemIo() {
         )
 
     )
+
+     */
     override var positionEstimate = CacheValue<Pose2D>(Pose2D(), -1e10)
 
     override fun update(deltaTime: Double) {
@@ -118,6 +121,7 @@ class RealIo: Io, RealSubsystemIo() {
 
         val detections = ArrayList<AprilTagClusterDetection>()
 
+        /*
         Shooter.log("num detections") value (
             turretCamera.detections?.size ?: -1
         )
@@ -179,6 +183,7 @@ class RealIo: Io, RealSubsystemIo() {
                 )
                 Shooter.log("closest/robotPose") value closest.robotPose.fromSDKPose3D()
                 Shooter.log("closest/ftcPose") value closest.ftcPose.fromAprilTagPoseFtc()
+                Shooter.log("pitch") value closest.robotPose.orientation.pitch
 //                positionEstimate = CacheValue(closest.robotPose.fromSDKPose3D())
 
                 if (closest.robotPose.orientation.pitch < -67 && closest.robotPose.orientation.pitch > -80) {
@@ -188,6 +193,8 @@ class RealIo: Io, RealSubsystemIo() {
                 }
             }
         }
+
+         */
 
     }
 
@@ -214,15 +221,20 @@ class RealIo: Io, RealSubsystemIo() {
     init {
         flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
         flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
+        /*
         turretCamera.build()
         turretCamera.enable()
+
+         */
     }
     override fun reset() {
         super.reset()
         flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
         flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
+        /*
         turretCamera.build()
         turretCamera.enable()
+         */
     }
 
     override var flywheelTargetState: VaState<State.DoubleState>

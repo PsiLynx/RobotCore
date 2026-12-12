@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config
 import org.firstinspires.ftc.teamcode.command.internal.DeferredCommand
 import org.firstinspires.ftc.teamcode.command.internal.InstantCommand
 import org.firstinspires.ftc.teamcode.command.internal.RunCommand
+import org.firstinspires.ftc.teamcode.command.internal.WaitCommand
 import org.firstinspires.ftc.teamcode.component.Component
 import org.firstinspires.ftc.teamcode.component.Component.Opening.OPEN
 import org.firstinspires.ftc.teamcode.component.Component.Opening.CLOSED
@@ -30,7 +31,9 @@ import org.firstinspires.ftc.teamcode.util.Globals
 object Robot {
     //    val readyToShoot get() = Shooter.io.flywheelReadyToShoot && Shooter.io.turretReadyToShoot
     private var transferLerpStart = 0.0
-    fun kickBalls() = DeferredCommand(Intake, Transfer) {
+    fun kickBalls() = (
+            WaitCommand(2)
+            /*
         (
             (
                 (
@@ -60,13 +63,16 @@ object Robot {
                     withName "SHOOT (constant)"
                 )
             ) parallelTo Intake.run() withName ""
-        ) withTimeout (lerpDownSeconds + 1.7) withEnd {
+        ) withTimeout (lerpDownSeconds + 0.5) withEnd {
             Transfer.io.setPower(0.0)
             Intake.io.setPower(0.0)
             Transfer.io.setBlockerPos(CLOSED)
         }
-    }
+            */
+    )
     fun intake() = (
+            RunCommand {}
+        /*
          RunCommand {
             Intake.io.setPower(1.0)
             Transfer.io.setPower(0.3)
@@ -76,6 +82,7 @@ object Robot {
              Intake.io.setPower(0.0)
              Transfer.io.setPower(0.0)
         }
+    */
     ) withName "intake balls"
 }
 
@@ -84,6 +91,6 @@ object Robot {
 @Config object RobotConfig {
     @JvmField var transferSpeed = 0.9
     @JvmField var rapidFireWait = 0.4
-    @JvmField var lerpDownSeconds = 2.0
-    @JvmField var transferSpeedChange = 0.5
+    @JvmField var lerpDownSeconds = 1.0
+    @JvmField var transferSpeedChange = 0.4
 }

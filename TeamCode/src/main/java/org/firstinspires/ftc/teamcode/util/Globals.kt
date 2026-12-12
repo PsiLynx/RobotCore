@@ -11,7 +11,7 @@ object Globals {
 
     var running = true
 
-    var alliance by SelectorInput("alliance", BLUE, RED)
+    var alliance = RED
 
     val artifactDiameter = 5
 

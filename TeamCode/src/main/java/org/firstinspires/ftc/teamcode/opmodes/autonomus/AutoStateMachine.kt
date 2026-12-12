@@ -19,20 +19,23 @@ fun autoStateMachine(
     shootGardenFarC: Command,
     scoreFarFlowerC: Command,
 
-    intakeOffPartner_monitorHiveC: Command,
-    intakeOffPartnerC: Command,
+    intakeCloseFlower_monitorHiveC: Command,
+    intakeCloseFlowerC: Command,
 
-    scorePartnerInFarHiveC: Command,
-    scorePartnerInCloseHiveC: Command,
+    scoreCloseFlowerInFarHiveC: Command,
+    scoreCloseFlowerInCloseHiveC: Command,
 
+    /*
     intakeCloseFlowerFromCloseHiveC: Command,
     intakeCloseFlowerFromFarHiveC: Command,
     scoreCloseFlowerInCloseHiveC: Command,
     scoreCloseFlowerInFarHiveC: Command,
+     */
 
     parkFromCloseC: Command,
     parkFromFarC: Command,
 ): StateMachine {
+    println("${System.nanoTime()/1.0e9} started state maching making")
     var failedShots = 0
     val machine = StateMachine("sm")
 
@@ -58,16 +61,20 @@ fun autoStateMachine(
     val shootGardenFar = machine.addState(shootGardenFarC)
     val scoreFarFlower = machine.addState(scoreFarFlowerC)
 
-    val intakeOffPartner_monitorHive = machine.addState(intakeOffPartner_monitorHiveC)
-    val intakeOffPartner             = machine.addState(
-        InstantCommand { if(!Globals.HiveState.tipping) { failedShots ++ } }
-        andThen intakeOffPartnerC
+    var closeFlowerSeenTip = false
+
+    val intakeCloseFlower = machine.addState(
+        intakeCloseFlowerC
     )
 
-    val scorePartnerInFarHive   = machine.addState(scorePartnerInFarHiveC)
-    val scorePartnerInCloseHive = machine.addState(scorePartnerInCloseHiveC)
+    val scoreCloseFlowerInFarHive   = machine.addState(
+        scoreCloseFlowerInFarHiveC
+    )
+    val scoreCloseFlowerInCloseHive = machine.addState(
+        scoreCloseFlowerInCloseHiveC
+    )
 
-    var closeFlowerSeenTip = false
+    /*
     val intakeCloseFlowerFromCloseHive = machine.addState(
         intakeCloseFlowerFromCloseHiveC racesWith (
             RunCommand {
@@ -87,28 +94,34 @@ fun autoStateMachine(
         )
     )
 
+
     val scoreCloseFlowerInCloseHive = machine.addState(scoreCloseFlowerInCloseHiveC)
     val scoreCloseFlowerInFarHive   = machine.addState(scoreCloseFlowerInFarHiveC)
+    */
 
     val parkFromClose = machine.addState(parkFromCloseC)
     val parkFromFar   = machine.addState(parkFromFarC)
 
+    println("${System.nanoTime()/1.0e9} started state machine transition making")
 
     (shootPreloads switchTo intakeGarden).afterCompleted()
 
-    intakeGarden switchTo driveToFarFlower afterCompletedAnd {
+    (intakeGarden switchTo driveToFarFlower).afterCompleted()
+    /*afterCompletedAnd {
         Globals.HiveState.tipping == true
     }
     intakeGarden switchTo driveToShootGardenFront afterCompletedAnd {
         Globals.HiveState.tipping == false
     }
 
-    driveToShootGardenFront switchTo faultAbort_driveToFarFlower after {
+    (driveToShootGardenFront switchTo faultAbort_driveToFarFlower) after {
         Globals.HiveState.tipping == true
     }
     (driveToShootGardenFront switchTo shootGardenFront)
         .afterCompleted()
+
     (shootGardenFront switchTo fault_driveToFarFlower).afterCompleted()
+     */
 
     (driveToFarFlower switchTo shootGardenFar).afterCompleted()
 
@@ -117,23 +130,27 @@ fun autoStateMachine(
 
     (shootGardenFar switchTo scoreFarFlower).afterCompleted()
 
-    (scoreFarFlower switchTo intakeOffPartner_monitorHive).afterCompleted()
-    (intakeOffPartner_monitorHive switchTo intakeOffPartner).afterCompleted()
+    (scoreFarFlower switchTo intakeCloseFlower).afterCompleted()
+    //(intakeCloseFlower_monitorHive switchTo intakeCloseFlower)
+    // .afterCompleted()
 
 
 
-    intakeOffPartner switchTo scorePartnerInCloseHive afterCompletedAnd {
+    /*
+    (intakeCloseFlower switchTo scoreCloseFlowerInCloseHive) afterCompletedAnd {
         failedShots == 0
     }
-    intakeOffPartner switchTo scorePartnerInFarHive afterCompletedAnd {
+
+     */
+    (intakeCloseFlower switchTo scoreCloseFlowerInFarHive).afterCompleted()
+        /*afterCompletedAnd {
         failedShots > 0
-    }
+    }*/
 
-    (scorePartnerInFarHive switchTo intakeCloseFlowerFromFarHive)
-        .afterCompleted()
-    (scorePartnerInCloseHive switchTo intakeCloseFlowerFromCloseHive)
-        .afterCompleted()
+    (scoreCloseFlowerInFarHive switchTo parkFromFar).afterCompleted()
+    (scoreCloseFlowerInCloseHive switchTo parkFromClose).afterCompleted()
 
+    /*
     (intakeCloseFlowerFromFarHive switchTo scoreCloseFlowerInCloseHive)
         .afterCompletedAnd {
             failedShots < 2
@@ -149,5 +166,8 @@ fun autoStateMachine(
     (scoreCloseFlowerInCloseHive switchTo parkFromClose).afterCompleted()
     (scoreCloseFlowerInFarHive switchTo parkFromFar).afterCompleted()
 
+     */
+
+    println("${System.nanoTime()/1.0e9} ended state machine making")
     return machine
 }

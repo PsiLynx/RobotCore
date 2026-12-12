@@ -12,7 +12,7 @@ class DetermineStartingPos: CommandOpMode() {
         Drivetrain.reset()
 
         Drivetrain.io.position = Pose2D(
-            9.6/2, 0, PI / 2
+            0, 0, PI / 2
         )
         Drivetrain.justUpdate().schedule()
         Telemetry.addAll {

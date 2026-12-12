@@ -10,11 +10,11 @@ object FakeGVFConstants {
     var DRIVE_P = 0.03
     var DRIVE_D = 0.1
 
-    var TRANS_P = 0.6
+    var TRANS_P = 0.5
     var TRANS_D = 0.1
 
-    var HEADING_P = 0.4
-    var HEADING_D = 0.0
+    var HEADING_P = 1.0
+    var HEADING_D = 0.2
 
     var CENTRIPETAL = 0.015
 

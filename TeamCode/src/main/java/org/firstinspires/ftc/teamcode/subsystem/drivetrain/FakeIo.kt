@@ -13,9 +13,7 @@ class FakeIo : Io {
     override var velocity = Pose2D()
         private set
 
-    override fun setZeroPower(zeroPower: Motor.ZeroPower) {
-        
-    }
+    override fun setZeroPower(zeroPower: Motor.ZeroPower) {}
     override val robotCentricVelocity: ChassisSpeeds
         get(){
             val vel = velocity rotatedBy (-position.heading + Rotation2D(PI/2))

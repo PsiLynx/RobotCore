@@ -47,12 +47,12 @@ object HardwareMap {
     val backLeft     = motor(6)
     val transfer     = motor(7)
 
-    val flower        = servo(0)
     val hood          = servo(3)
 
     val blocker       = servo(6)
     val turret1       = servo(8)
     val turret2       = servo(10)
+    val flower        = servo(11)
 
     val shooterEncoder = quadratureEncoder(2)
     val transferEncoder = quadratureEncoder(3)

@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystem.drivetrain
 
 import com.acmerobotics.dashboard.config.Config
+import org.firstinspires.ftc.teamcode.command.internal.Command
+import org.firstinspires.ftc.teamcode.command.internal.DeferredCommand
 import org.firstinspires.ftc.teamcode.command.internal.InstantCommand
+import org.firstinspires.ftc.teamcode.command.internal.RunCommand
+import org.firstinspires.ftc.teamcode.command.internal.WaitCommand
 import org.firstinspires.ftc.teamcode.controller.PvState
 import org.firstinspires.ftc.teamcode.geometry.ChassisSpeeds
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
@@ -24,6 +28,8 @@ object Drivetrain : Subsystem<Drivetrain, Io>(RealIo(), FakeIo()) {
     const val maxHeadingVel = 4*PI
     const val maxAccel = 140.0
     const val maxHeadingAccel = 4*PI
+
+    var nextCornerResetHard = false
 
     val cornerPositions = listOf(
         Pose2D(70.75, 70.75, 0)     - Vector2D(9.5, 7.5),
@@ -75,13 +81,34 @@ object Drivetrain : Subsystem<Drivetrain, Io>(RealIo(), FakeIo()) {
         ))
     } withEnd { io.drivePowers(ChassisSpeeds()) }
 
-    fun resetInCorner() = InstantCommand {
-        val sorted = cornerPositions.sortedBy {
-            (it.heading - io.position.heading).mag
+    fun resetInCorner(next: Command) = DeferredCommand {
+        if(nextCornerResetHard)(
+            InstantCommand {
+                nextCornerResetHard = false
+                io.resetLocalizer()
+                io.position = Pose2D(-63.25, -63.25, PI/2)
+                io.position = Pose2D(-63.25, -63.25, PI/2)
+            }
+            andThen WaitCommand(1) withEnd { next.schedule() }
+
+        )
+        else {
+            InstantCommand {
+                var sorted = cornerPositions.sortedBy {
+                    (it.heading - io.position.heading).mag
+                }
+                io.position = sorted.slice(0..4).minBy {
+                    (it - io.position).mag
+                }
+
+                sorted = cornerPositions.sortedBy {
+                    (it.heading - io.position.heading).mag
+                }
+                io.position = sorted.slice(0..4).minBy {
+                    (it - io.position).mag
+                }
+                println("reset to ${io.position}")
+            }
         }
-        io.position = sorted.slice(0..4).minBy {
-            (it - io.position).mag
-        }
-        println("reset to ${io.position}")
     }
 }
