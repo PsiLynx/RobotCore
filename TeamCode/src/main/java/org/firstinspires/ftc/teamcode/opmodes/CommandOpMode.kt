@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.component.controller.Gamepad
 import org.firstinspires.ftc.teamcode.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.sim.FakeTimer
 import org.firstinspires.ftc.teamcode.sim.SimulatedPollen
+import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.util.Globals.Side
@@ -43,6 +44,7 @@ abstract class CommandOpMode: LinearOpMode() {
      */
     open fun preSelector() {
         Globals
+        Shooter.io.reset()
     }
     /**
      * postSelector can assume that anything initialized to SelectInput is ready

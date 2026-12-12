@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.geometry.Range
 import org.firstinspires.ftc.teamcode.geometry.Rotation2D
 import org.firstinspires.ftc.teamcode.geometry.Vector2D
 import org.firstinspires.ftc.teamcode.geometry.Vector3D
+import org.firstinspires.ftc.teamcode.geometry.fromAprilTagPoseFtc
 import org.firstinspires.ftc.teamcode.geometry.fromSDKPose3D
 import org.firstinspires.ftc.teamcode.geometry.valMap
 import org.firstinspires.ftc.teamcode.hardware.HardwareMap
@@ -118,7 +119,7 @@ class RealIo: Io, RealSubsystemIo() {
         val detections = ArrayList<AprilTagClusterDetection>()
 
         Shooter.log("num detections") value (
-            turretCamera.detections?.size?.toString() ?: "Null"
+            turretCamera.detections?.size ?: -1
         )
 
         turretCamera.detections?.withIndex()?.forEach { (i, tag) ->
@@ -160,12 +161,11 @@ class RealIo: Io, RealSubsystemIo() {
             } else {
                 detections.firstOrNull { it.metadata.name.contains("SCORING") }
             }
-            if (closest != null && closest.robotPose.orientation.pitch < -67 && closest.robotPose.orientation.pitch > -80) {
-                Globals.HiveState.tipping = true
+            if (closest != null) {
                 positionEstimate = CacheValue(
                     closest.robotPose.fromSDKPose3D()
                         - (
-                        Vector2D(4.03, -2.25)
+                        Vector2D(4.03, 2.25)
                             rotatedBy (
                             turretTargetState.position
                                 + Drivetrain.io.position.heading
@@ -177,9 +177,15 @@ class RealIo: Io, RealSubsystemIo() {
                         )
                         - turretTargetState.position
                 )
-            }
-            else {
-                Globals.HiveState.tipping = false
+                Shooter.log("closest/robotPose") value closest.robotPose.fromSDKPose3D()
+                Shooter.log("closest/ftcPose") value closest.ftcPose.fromAprilTagPoseFtc()
+//                positionEstimate = CacheValue(closest.robotPose.fromSDKPose3D())
+
+                if (closest.robotPose.orientation.pitch < -67 && closest.robotPose.orientation.pitch > -80) {
+                    Globals.HiveState.tipping = true
+                } else {
+                    Globals.HiveState.tipping = false
+                }
             }
         }
 
@@ -206,6 +212,13 @@ class RealIo: Io, RealSubsystemIo() {
         lowPassDampening = 0.5
     )
     init {
+        flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
+        flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
+        turretCamera.build()
+        turretCamera.enable()
+    }
+    override fun reset() {
+        super.reset()
         flywheelLeft.encoder = HardwareMap.shooterEncoder(FORWARD, 1.0)
         flywheelLeft.encoder!!.inPerTick = 1.0 / -2320
         turretCamera.build()

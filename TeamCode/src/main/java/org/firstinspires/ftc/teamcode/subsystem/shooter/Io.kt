@@ -25,5 +25,4 @@ interface Io: SubsystemIo {
     var turretTargetState: PvState<Rotation2D>
     var turretUsingFeedback: Boolean
 
-
 }
