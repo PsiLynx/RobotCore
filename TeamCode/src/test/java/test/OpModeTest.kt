@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.gvf.followPath
 import org.firstinspires.ftc.teamcode.opmodes.CommandOpMode
 import org.firstinspires.ftc.teamcode.opmodes.DriveForwardAuto
 import org.firstinspires.ftc.teamcode.opmodes.OneTipAuto
+import org.firstinspires.ftc.teamcode.opmodes.autonomus.ThreeTip
 import org.firstinspires.ftc.teamcode.sim.TestClass
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.subsystem.robot.Robot
@@ -33,6 +34,9 @@ import kotlin.math.PI
 class OpModeTest: TestClass(){
 
     @Test fun emptyTest(){ }
+    @Test fun testThreeTip(){
+        OpModeRunner(ThreeTip()).run()
+    }
     @Test fun testGlobalTime() {
         OpModeRunner(
             object : CommandOpMode() {

@@ -6,65 +6,70 @@ import org.firstinspires.ftc.teamcode.command.internal.RunCommand
 import org.firstinspires.ftc.teamcode.command.internal.StateMachine
 import org.firstinspires.ftc.teamcode.util.Globals
 
-/*
 fun autoStateMachine(
-    shootPreloads: Command,
-    intakeGarden: Command,
+    shootPreloadsC: Command,
+    intakeGardenC: Command,
 
-    driveToFarFlower: Command,
+    driveToFarFlowerC: Command,
 
-    driveToShootGardenFront: Command,
-    shootGardenFront: Command,
-    faultAbort_driveToFarFlower: Command,
-    fault_driveToFarFlower: Command,
+    driveToShootGardenFrontC: Command,
+    shootGardenFrontC: Command,
+    fault_driveToFarFlowerC: Command,
 
-    shootGardenFar: Command,
-    scoreFarFlower: Command,
+    shootGardenFarC: Command,
+    scoreFarFlowerC: Command,
 
-    intakeOffPartner_monitorHive: Command,
-    intakeOffPartner: Command,
+    intakeOffPartner_monitorHiveC: Command,
+    intakeOffPartnerC: Command,
 
-    scorePartnerInFarHive: Command,
-    scorePartnerInCloseHive: Command,
+    scorePartnerInFarHiveC: Command,
+    scorePartnerInCloseHiveC: Command,
 
-    intakeCloseFlowerFromCloseHive: Command,
-    intakeCloseFlowerFromFarHive: Command,
-    scoreCloseFlowerInCloseHive: Command,
-    scoreCloseFlowerInFarHive: Command,
+    intakeCloseFlowerFromCloseHiveC: Command,
+    intakeCloseFlowerFromFarHiveC: Command,
+    scoreCloseFlowerInCloseHiveC: Command,
+    scoreCloseFlowerInFarHiveC: Command,
 
-    parkFromClose: Command,
-    parkFromFar: Command,
+    parkFromCloseC: Command,
+    parkFromFarC: Command,
 ): StateMachine {
     var failedShots = 0
     val machine = StateMachine("sm")
 
-    val shootPreloads    = machine.addState()
-    val intakeGarden     = machine.addState()
+    val shootPreloads    = machine.addState(shootPreloadsC)
+    val intakeGarden     = machine.addState(intakeGardenC)
 
-    val driveToFarFlower = machine.addState()
+    val driveToFarFlower = machine.addState(driveToFarFlowerC)
 
-    val driveToShootGardenFront = machine.addState()
-    val shootGardenFront        = machine.addState()
-    val faultAbort_driveToFarFlower  = machine.addState()
+    val driveToShootGardenFront = machine.addState(
+        driveToShootGardenFrontC
+    )
+    val shootGardenFront = machine.addState(
+        shootGardenFrontC
+    )
+    val faultAbort_driveToFarFlower = machine.addState(
+        fault_driveToFarFlowerC
+    )
     val fault_driveToFarFlower  = machine.addState(
         InstantCommand { failedShots ++ } andThen
+        fault_driveToFarFlowerC
     )
 
-    val shootGardenFar = machine.addState()
-    val scoreFarFlower = machine.addState()
+    val shootGardenFar = machine.addState(shootGardenFarC)
+    val scoreFarFlower = machine.addState(scoreFarFlowerC)
 
-    val intakeOffPartner_monitorHive = machine.addState()
+    val intakeOffPartner_monitorHive = machine.addState(intakeOffPartner_monitorHiveC)
     val intakeOffPartner             = machine.addState(
         InstantCommand { if(!Globals.HiveState.tipping) { failedShots ++ } }
-        andThen
+        andThen intakeOffPartnerC
     )
 
-    val scorePartnerInFarHive   = machine.addState()
-    val scorePartnerInCloseHive = machine.addState()
+    val scorePartnerInFarHive   = machine.addState(scorePartnerInFarHiveC)
+    val scorePartnerInCloseHive = machine.addState(scorePartnerInCloseHiveC)
 
     var closeFlowerSeenTip = false
     val intakeCloseFlowerFromCloseHive = machine.addState(
-        racesWith (
+        intakeCloseFlowerFromCloseHiveC racesWith (
             RunCommand {
                 if(Globals.HiveState.tipping) {closeFlowerSeenTip = true}
             } withEnd {
@@ -73,7 +78,7 @@ fun autoStateMachine(
         )
     )
     val intakeCloseFlowerFromFarHive = machine.addState(
-        racesWith (
+        intakeCloseFlowerFromFarHiveC racesWith (
             RunCommand {
                 if(Globals.HiveState.tipping) {closeFlowerSeenTip = true}
             } withEnd {
@@ -82,11 +87,11 @@ fun autoStateMachine(
         )
     )
 
-    val scoreCloseFlowerInCloseHive = machine.addState()
-    val scoreCloseFlowerInFarHive   = machine.addState()
+    val scoreCloseFlowerInCloseHive = machine.addState(scoreCloseFlowerInCloseHiveC)
+    val scoreCloseFlowerInFarHive   = machine.addState(scoreCloseFlowerInFarHiveC)
 
-    val parkFromClose = machine.addState()
-    val parkFromFar   = machine.addState()
+    val parkFromClose = machine.addState(parkFromCloseC)
+    val parkFromFar   = machine.addState(parkFromFarC)
 
 
     (shootPreloads switchTo intakeGarden).afterCompleted()
@@ -144,11 +149,5 @@ fun autoStateMachine(
     (scoreCloseFlowerInCloseHive switchTo parkFromClose).afterCompleted()
     (scoreCloseFlowerInFarHive switchTo parkFromFar).afterCompleted()
 
-
-
-
-
-
-
+    return machine
 }
-*/

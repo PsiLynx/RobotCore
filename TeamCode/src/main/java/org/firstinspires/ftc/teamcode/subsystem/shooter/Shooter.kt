@@ -17,7 +17,7 @@ object Shooter: Subsystem<Shooter, Io>(RealIo(), FakeIo()) {
     val turretUpperBound = Rotation2D(degrees(270))
 
     val hoodMinAngle = Rotation2D(degrees(14))
-    val hoodMaxAngle = Rotation2D(degrees(26))
+    val hoodMaxAngle = Rotation2D(degrees(36))
 
     var turretOffset = Vector3D(0.5, 0, 12.5)
     var flywheelRadius = 1.5

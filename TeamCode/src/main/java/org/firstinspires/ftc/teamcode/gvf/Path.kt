@@ -157,7 +157,6 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
         )
     }
     fun gvfPowers(position: Pose2D, velocity: Pose2D): List<Pose2D> {
-
         var closestT = currentPath.closestT(position.vector)
 
         if(updateCurrent(closestT)){
@@ -188,6 +187,9 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
                 * currentPath.curvature(closestT)
             ) else Vector2D()
         ) * CENTRIPETAL
+        if(centripetal.x.isNaN() || centripetal.y.isNaN()) {
+            centripetal = Vector2D()
+        }
 
 //       if(
 //           centripetal != Vector2D()
@@ -204,7 +206,7 @@ class Path(private val pathSegments: ArrayList<PathSegment>) {
          * nf_t^2 + f_t - 1 = 0
          */
         val n = currentPath.Cmax * CENTRIPETAL * MAX_VELO.pow(2)
-        val centripetalFraction = if(n != 0.0 && USE_CENTRIPETAL) {
+        val centripetalFraction = if(abs(n) > 1e-4  && USE_CENTRIPETAL) {
             1 - (sqrt(1 + 4 * n) - 1) / (2 * n)
         } else  0.0
 

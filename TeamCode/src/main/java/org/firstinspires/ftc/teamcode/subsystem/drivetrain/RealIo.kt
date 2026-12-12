@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystem.drivetrain
 import org.firstinspires.ftc.teamcode.component.Component
 import org.firstinspires.ftc.teamcode.component.Component.Direction.FORWARD
 import org.firstinspires.ftc.teamcode.component.Component.Direction.REVERSE
+import org.firstinspires.ftc.teamcode.component.Motor
 import org.firstinspires.ftc.teamcode.component.Motor.ZeroPower.FLOAT
 import org.firstinspires.ftc.teamcode.geometry.ChassisSpeeds
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
@@ -17,6 +18,11 @@ import kotlin.math.PI
 
 class RealIo: Io, RealSubsystemIo() {
 
+    override fun setZeroPower(zeroPower: Motor.ZeroPower) {
+        motors.forEach {
+            it.setZeroPowerBehavior(zeroPower)
+        }
+    }
 
     override fun update(deltaTime: Double) {
         super.update(deltaTime)

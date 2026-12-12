@@ -25,7 +25,7 @@ import kotlin.math.sqrt
 @Config object ShootingConf {
     @JvmField var targetDepth = 0.0
     @JvmField var targetHeight = 9.0
-    @JvmField var targetSlope = 0.7
+    @JvmField var targetSlope = 0.5
 }
 
 class ShootingStateOTM(
@@ -49,7 +49,7 @@ class ShootingStateOTM(
     }
 
     override fun execute() {
-        var reps = 3
+        var reps = 1
         var time = 0.0
 
         if (shotTime.age() > 0.5) {
@@ -181,7 +181,7 @@ class ShootingStateOTM(
             if (pos.y < 0) Globals.Side.AUDIENCE_SIDE
             else Globals.Side.FAR_SIDE,
             Drivetrain.io.position.vector
-        ) - (vel * shotTime).threeD
+        ) //- (vel * shotTime).threeD
 
         val dist = goal.groundPlane - pos
         val K = dist.mag + r * sin(Shooter.flywheelEntrancePhi)

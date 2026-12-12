@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.gvf
 
+import org.firstinspires.ftc.teamcode.command.GvfCommand
 import org.firstinspires.ftc.teamcode.command.RamseteCommand
 import org.firstinspires.ftc.teamcode.geometry.Rotation2D
 import org.firstinspires.ftc.teamcode.geometry.Vector2D
@@ -106,7 +107,7 @@ class Builder {
 }
 fun path(builder: Builder.() -> Unit) = Builder().apply(builder).build()
 fun followPath(builder: Builder.() -> Unit) =
-    RamseteCommand(path(builder), RamseteConstants)
+    GvfCommand(path(builder))
 
 sealed interface HeadingType {
     data class Constant(val theta: Rotation2D): HeadingType

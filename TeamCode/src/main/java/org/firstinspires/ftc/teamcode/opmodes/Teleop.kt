@@ -50,8 +50,8 @@ class Teleop: CommandOpMode() {
 
         //Robot.RightTriggerManager(driver.rightTrigger).schedule()
 
-        var targetFlywheelPower = 0.7
-        var targetHoodAngle = 0.7
+        Drivetrain.io.setZeroPower(Motor.ZeroPower.BRAKE)
+
         val flywheelCycle = CyclicalCommand(
             Shooter.run { io.flywheelSetPower(0.0) },
 
@@ -62,6 +62,9 @@ class Teleop: CommandOpMode() {
             InstantCommand { Intake.io.setFlowerPos(Io.FlowerPosition.UP) },
         )
         Shooter.justUpdate().schedule()
+        Transfer.runOnce {
+            io.setBlockerPos(CLOSED)
+        }.schedule()
         driver.apply {
 
             leftBumper.whileTrue(Robot.intake())
@@ -74,24 +77,14 @@ class Teleop: CommandOpMode() {
                 parallelTo Transfer.run(motorPow = -1.0)
             )
             y.onTrue(InstantCommand {
-                if(Shooter.io.positionEstimate.age() < 0.5)
-                Drivetrain.io.position = Shooter.io.positionEstimate.value
-            })
-
-            b.onTrue(
-                InstantCommand {
-                    Drivetrain.io.position = Pose2D(
-                        72 - 8, 72 - 8, PI / 2
-                    )
+                if(Shooter.io.positionEstimate.age() < 0.5) {
+                    //Drivetrain.io.position = Shooter.io.positionEstimate.value
                 }
+            })
+            b.onTrue(
+                Drivetrain.resetInCorner()
+                andThen Drivetrain.resetInCorner()
             )
-            a.onTrue(flowerCycle.nextCommand())
-
-            dpadLeft.onTrue(InstantCommand { targetFlywheelPower += 0.05 })
-            dpadRight.onTrue(InstantCommand { targetFlywheelPower -= 0.05 })
-
-            dpadUp.onTrue(InstantCommand { targetHoodAngle -= 0.1 })
-            dpadDown.onTrue(InstantCommand { targetHoodAngle += 0.1 })
 
 
         }
@@ -101,11 +94,6 @@ class Teleop: CommandOpMode() {
                 Drivetrain.io.position = Pose2D(0, 0, PI / 2)
             })
 
-            dpadLeft.onTrue(InstantCommand { targetFlywheelPower += 0.05 })
-            dpadRight.onTrue(InstantCommand { targetFlywheelPower -= 0.05 })
-
-            dpadUp.onTrue(InstantCommand { targetHoodAngle -= 0.1 })
-            dpadDown.onTrue(InstantCommand { targetHoodAngle += 0.1 })
         }
 
         RunCommand {
@@ -117,8 +105,6 @@ class Teleop: CommandOpMode() {
             "pos" ids Drivetrain.io::position
             "alliance" ids Globals::alliance
             "" ids CommandScheduler::status
-            "target hood angle" ids { targetHoodAngle }
-            "target flywheel power" ids { targetFlywheelPower }
 
         }
     }

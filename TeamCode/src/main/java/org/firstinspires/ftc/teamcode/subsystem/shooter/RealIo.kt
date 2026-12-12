@@ -30,10 +30,10 @@ import kotlin.math.PI
 
 @Config
 object FlywheelConfig {
-    @JvmField var P = 10.0
+    @JvmField var P = 6.0
     @JvmField var D = 0.0
-    @JvmField var Ka = 0.75
-    @JvmField var MAX_VEL = 360.0
+    @JvmField var Ka = 0.0
+    @JvmField var MAX_VEL = 350.0
     @JvmField var IN_PER_S_PER_RAD = -20
 }
 
@@ -165,7 +165,7 @@ class RealIo: Io, RealSubsystemIo() {
                 positionEstimate = CacheValue(
                     closest.robotPose.fromSDKPose3D()
                         - (
-                        Vector2D(4.03, 0)
+                        Vector2D(4.03, -2.25)
                             rotatedBy (
                             turretTargetState.position
                                 + Drivetrain.io.position.heading

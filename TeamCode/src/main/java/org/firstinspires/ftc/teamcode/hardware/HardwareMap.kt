@@ -48,7 +48,7 @@ object HardwareMap {
     val transfer     = motor(7)
 
     val flower        = servo(0)
-    val hood          = servo(1)
+    val hood          = servo(3)
 
     val blocker       = servo(6)
     val turret1       = servo(8)

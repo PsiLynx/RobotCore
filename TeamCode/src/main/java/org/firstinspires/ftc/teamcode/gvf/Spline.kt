@@ -48,7 +48,7 @@ class Spline(
     )
 
     override val Cmax = (0..pointsInLUT).maxOf {
-        curvature(it / pointsInLUT.toDouble())
+        abs(curvature(it / pointsInLUT.toDouble()))
     }
 
     override fun lenFromT(t: Double): Double {

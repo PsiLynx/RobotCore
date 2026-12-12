@@ -46,6 +46,7 @@ object Robot {
                     }
                 ) andThen (
                     Transfer.run {
+                        io.setBlockerPos(OPEN)
                         io.setPower(
                             transferSpeed
                             - (transferSpeedChange / lerpDownSeconds)
@@ -59,9 +60,10 @@ object Robot {
                     withName "SHOOT (constant)"
                 )
             ) parallelTo Intake.run() withName ""
-        ) withTimeout (3) withEnd {
+        ) withTimeout (lerpDownSeconds + 1.7) withEnd {
             Transfer.io.setPower(0.0)
             Intake.io.setPower(0.0)
+            Transfer.io.setBlockerPos(CLOSED)
         }
     }
     fun intake() = (

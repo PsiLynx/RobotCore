@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystem.drivetrain
 
+import org.firstinspires.ftc.teamcode.component.Motor
 import org.firstinspires.ftc.teamcode.geometry.ChassisSpeeds
 import org.firstinspires.ftc.teamcode.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.geometry.Rotation2D
@@ -12,6 +13,9 @@ class FakeIo : Io {
     override var velocity = Pose2D()
         private set
 
+    override fun setZeroPower(zeroPower: Motor.ZeroPower) {
+        
+    }
     override val robotCentricVelocity: ChassisSpeeds
         get(){
             val vel = velocity rotatedBy (-position.heading + Rotation2D(PI/2))
