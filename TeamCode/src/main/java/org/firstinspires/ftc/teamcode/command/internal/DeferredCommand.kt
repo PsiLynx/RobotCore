@@ -15,14 +15,14 @@ class DeferredCommand(vararg requirements: Subsystem<*, *>,  var command: () -> 
             println("DeferredCommand: ${this.name} requirements differ from internal command ")
             requirements.union(constructedCommand?.requirements ?: mutableSetOf())
         }
-        constructedCommand!!.initialize()
+        constructedCommand?.initialize()
     }
 
     override fun execute() {
-        constructedCommand!!.execute()
+        constructedCommand?.execute()
     }
     override fun end(interupted: Boolean) {
-        constructedCommand!!.end(interupted)
+        constructedCommand?.end(interupted)
         constructedCommand = null
     }
 
