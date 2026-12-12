@@ -111,7 +111,9 @@ object CommandScheduler {
     }
 
     fun end() {
-        commands.forEach { it.end(true) }
+        while (commands.isNotEmpty()) {
+            end(commands[0])
+        }
         commands = arrayListOf()
     }
 
