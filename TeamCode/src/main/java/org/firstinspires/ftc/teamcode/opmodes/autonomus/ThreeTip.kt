@@ -20,8 +20,7 @@ import kotlin.math.PI
 @Autonomous
 class ThreeTip: CommandOpMode() {
     lateinit var machine: StateMachine
-    override fun preSelector() {
-        println("${System.nanoTime()/1.0e9} started pre selector")
+    override fun init() {
         Intake.io.setFlowerPos(FlowerPosition.UP)
         Drivetrain.io.position = Pose2D(-34, -60.8, -PI/2)
         fun flowerIntake() = (
@@ -127,14 +126,10 @@ class ThreeTip: CommandOpMode() {
                     )
                 }
                 andThen (
-//                    Intake.run()
-//                    racesWith Drivetrain.powers(0.5)
-//                    withTimeout 1
                     flowerIntake()
                 )
             ),
 
-            /*
             scoreCloseFlowerInFarHiveC = followPath {
                 start(-64, 6)
                 curveTo(
@@ -195,7 +190,6 @@ class ThreeTip: CommandOpMode() {
                 }
                 andThen flowerIntake()
             ),
-             */
             scoreCloseFlowerInCloseHiveC = (
                 (
                     WaitCommand(0.5)
@@ -249,9 +243,6 @@ class ThreeTip: CommandOpMode() {
 
             }
         )
-        this.telemetry.addLine("READY!!!!")
-
-        println("${System.nanoTime()/1.0e9} ended pre selector")
     }
 
     override fun start() {
