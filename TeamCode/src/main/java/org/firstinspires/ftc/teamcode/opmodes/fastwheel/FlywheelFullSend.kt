@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.util.log
 
 @TeleOp(group = "a")
 class FlywheelFullSend: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run {
                 io.flywheelSetPower(1.0)
         }.schedule()

@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 
 @TeleOp(group = "a")
 class FixHoodServo : CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run { io.hoodTargetAngle = Rotation2D(0.08) }.schedule()
     }
 }

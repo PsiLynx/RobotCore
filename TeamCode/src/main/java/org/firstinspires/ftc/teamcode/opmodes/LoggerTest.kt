@@ -8,7 +8,7 @@ import kotlin.random.Random
 
 @TeleOp(group = "a")
 class LoggerTest: CommandOpMode() {
-    override fun postSelector(){
+    override fun start(){
         Drivetrain.reset()
         Drivetrain.run {
             io.drivePowers(

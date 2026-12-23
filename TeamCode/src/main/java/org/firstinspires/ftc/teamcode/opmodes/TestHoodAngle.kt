@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.util.degrees
 }
 @TeleOp
 class TestHoodAngle: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run {
             io.hoodTargetAngle = Rotation2D(degrees(angle))
         }.schedule()

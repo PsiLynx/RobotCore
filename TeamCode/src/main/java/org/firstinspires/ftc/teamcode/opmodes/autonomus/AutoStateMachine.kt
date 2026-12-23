@@ -106,23 +106,28 @@ fun autoStateMachine(
 
     (shootPreloads switchTo intakeGarden).afterCompleted()
 
-    (intakeGarden switchTo driveToFarFlower).afterCompleted()
+    //(intakeGarden switchTo driveToFarFlower).afterCompleted()
     /*afterCompletedAnd {
         Globals.HiveState.tipping == true
     }
-    intakeGarden switchTo driveToShootGardenFront afterCompletedAnd {
+    */
+    (intakeGarden switchTo driveToShootGardenFront).afterCompleted() /* afterCompletedAnd {
         Globals.HiveState.tipping == false
-    }
+    }*/
 
+    /*
     (driveToShootGardenFront switchTo faultAbort_driveToFarFlower) after {
         Globals.HiveState.tipping == true
     }
+    */
     (driveToShootGardenFront switchTo shootGardenFront)
         .afterCompleted()
+    (shootGardenFront switchTo parkFromClose).afterCompleted()
 
+    /*
     (shootGardenFront switchTo fault_driveToFarFlower).afterCompleted()
      */
-
+    /*
     (driveToFarFlower switchTo shootGardenFar).afterCompleted()
 
     (fault_driveToFarFlower switchTo scoreFarFlower).afterCompleted()
@@ -131,6 +136,8 @@ fun autoStateMachine(
     (shootGardenFar switchTo scoreFarFlower).afterCompleted()
 
     (scoreFarFlower switchTo intakeCloseFlower).afterCompleted()
+
+     */
     //(intakeCloseFlower_monitorHive switchTo intakeCloseFlower)
     // .afterCompleted()
 

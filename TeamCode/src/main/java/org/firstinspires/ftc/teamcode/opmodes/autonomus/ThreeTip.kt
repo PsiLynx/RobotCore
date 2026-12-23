@@ -10,10 +10,11 @@ import org.firstinspires.ftc.teamcode.gvf.followPath
 import org.firstinspires.ftc.teamcode.opmodes.CommandOpMode
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 import org.firstinspires.ftc.teamcode.subsystem.intake.Intake
-import org.firstinspires.ftc.teamcode.subsystem.intake.Io
+import org.firstinspires.ftc.teamcode.subsystem.intake.Io.FlowerPosition
 import org.firstinspires.ftc.teamcode.subsystem.robot.Robot
 import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
+import org.firstinspires.ftc.teamcode.subsystem.transfer.Transfer
 import kotlin.math.PI
 
 @Autonomous
@@ -21,13 +22,14 @@ class ThreeTip: CommandOpMode() {
     lateinit var machine: StateMachine
     override fun preSelector() {
         println("${System.nanoTime()/1.0e9} started pre selector")
+        Intake.io.setFlowerPos(FlowerPosition.UP)
         Drivetrain.io.position = Pose2D(-34, -60.8, -PI/2)
         fun flowerIntake() = (
             Intake.runOnce {
-                io.setFlowerPos(Io.FlowerPosition.DOWN)
+                io.setFlowerPos(FlowerPosition.DOWN)
             }
-            andThen WaitCommand(1)
-            andThen (Drivetrain.powers(0.5) withTimeout 0.5)
+            andThen WaitCommand(3)
+            andThen (Drivetrain.powers(0.5) withTimeout 1.0)
         ) racesWith Robot.intake()
 
         machine = autoStateMachine(
@@ -101,7 +103,7 @@ class ThreeTip: CommandOpMode() {
                 andThen Robot.kickBalls()
                 andThen (Drivetrain.powers(-0.5) withTimeout 0.5)
                 andThen Intake.runOnce {
-                    io.setFlowerPos(Io.FlowerPosition.UP)
+                    io.setFlowerPos(FlowerPosition.UP)
                 }
             ),
 
@@ -125,9 +127,10 @@ class ThreeTip: CommandOpMode() {
                     )
                 }
                 andThen (
-                    Intake.run()
-                    racesWith Drivetrain.powers(0.5)
-                    withTimeout 1
+//                    Intake.run()
+//                    racesWith Drivetrain.powers(0.5)
+//                    withTimeout 1
+                    flowerIntake()
                 )
             ),
 
@@ -197,7 +200,7 @@ class ThreeTip: CommandOpMode() {
                 (
                     WaitCommand(0.5)
                     andThen Intake.runOnce {
-                        io.setFlowerPos(Io.FlowerPosition.UP)
+                        io.setFlowerPos(FlowerPosition.UP)
                     }
                 ) parallelTo followPath {
                     start(-62, -24)
@@ -213,7 +216,7 @@ class ThreeTip: CommandOpMode() {
                 (
                     WaitCommand(0.5)
                     andThen Intake.runOnce {
-                        io.setFlowerPos(Io.FlowerPosition.UP)
+                        io.setFlowerPos(FlowerPosition.UP)
                     }
                 ) parallelTo followPath {
                     start(-62, -24)
@@ -251,7 +254,7 @@ class ThreeTip: CommandOpMode() {
         println("${System.nanoTime()/1.0e9} ended pre selector")
     }
 
-    override fun postSelector() {
+    override fun start() {
         ShootingStateOTM().schedule()
         Drivetrain.justUpdate().schedule()
         machine.schedule()

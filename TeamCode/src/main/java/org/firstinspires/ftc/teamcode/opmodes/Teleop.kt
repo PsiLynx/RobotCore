@@ -21,7 +21,8 @@ import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 import org.firstinspires.ftc.teamcode.util.Globals
 import org.firstinspires.ftc.teamcode.subsystem.robot.Robot
 import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
-import org.firstinspires.ftc.teamcode.subsystem.intake.Io
+import org.firstinspires.ftc.teamcode.subsystem.intake.Io.FlowerPosition
+import org.firstinspires.ftc.teamcode.subsystem.shooter.FlywheelConfig
 import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystem.transfer.Transfer
 import org.firstinspires.ftc.teamcode.subsystem.transfer.TransferConf
@@ -36,7 +37,7 @@ class Teleop: CommandOpMode() {
         Shooter
     }
 
-    override fun postSelector() {
+    override fun start() {
 
         // Set position
         //Drivetrain.io.position = Pose2D(-72 + 7.75 + 8, 72 - 22.5 - 7, -PI/2)
@@ -55,8 +56,8 @@ class Teleop: CommandOpMode() {
             ShootingStateOTM()
         )
         val flowerCycle = CyclicalCommand(
-            InstantCommand { Intake.io.setFlowerPos(Io.FlowerPosition.DOWN) },
-            InstantCommand { Intake.io.setFlowerPos(Io.FlowerPosition.UP) },
+            InstantCommand { Intake.io.setFlowerPos(FlowerPosition.DOWN) },
+            InstantCommand { Intake.io.setFlowerPos(FlowerPosition.UP) },
         )
         Shooter.justUpdate().schedule()
         Transfer.runOnce {
@@ -73,13 +74,23 @@ class Teleop: CommandOpMode() {
                 Intake.run(motorPow = -1.0)
                 parallelTo Transfer.run(motorPow = -1.0)
             )
-            y.onTrue(InstantCommand {
-                if(Shooter.io.positionEstimate.age() < 0.5) {
-                    //Drivetrain.io.position = Shooter.io.positionEstimate.value
-                }
-            })
+            y.onTrue(
+                CyclicalCommand(
+                    InstantCommand {
+                        Intake.io.setFlowerPos(FlowerPosition.DOWN)
+                    },
+                    InstantCommand {
+                        Intake.io.setFlowerPos(FlowerPosition.UP)
+                    },
+                ).nextCommand()
+            )
             b.onTrue(
                 Drivetrain.resetInCorner(dtControl)
+            )
+            rightStick.onTrue(
+                InstantCommand {
+                    Drivetrain.nextCornerResetHard = true
+                }
             )
 
 
@@ -89,7 +100,14 @@ class Teleop: CommandOpMode() {
                 Drivetrain.io.resetLocalizer()
                 Drivetrain.io.position = Pose2D(0, 0, PI / 2)
             })
+            a.onTrue(
+                InstantCommand {
+                    Drivetrain.nextCornerResetHard = true
+                }
+            )
 
+            dpadUp.onTrue(InstantCommand { FlywheelConfig.MAX_VEL -= 10})
+            dpadDown.onTrue(InstantCommand { FlywheelConfig.MAX_VEL += 10})
         }
 
         RunCommand {
@@ -100,6 +118,7 @@ class Teleop: CommandOpMode() {
         Telemetry.addAll {
             "pos" ids Drivetrain.io::position
             "alliance" ids Globals::alliance
+            "max vel" ids FlywheelConfig::MAX_VEL
             "" ids CommandScheduler::status
 
         }

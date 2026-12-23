@@ -32,8 +32,6 @@ object Robot {
     //    val readyToShoot get() = Shooter.io.flywheelReadyToShoot && Shooter.io.turretReadyToShoot
     private var transferLerpStart = 0.0
     fun kickBalls() = (
-            WaitCommand(2)
-            /*
         (
             (
                 (
@@ -41,7 +39,7 @@ object Robot {
                         blockerPos = OPEN,
                         motorPow = 0.0,
                     )
-                    withTimeout 0.2
+                    withTimeout 0.4
                     withName "SHOOT (open servo)"
                     withEnd {
                         transferLerpStart = Globals.currentTime
@@ -68,11 +66,8 @@ object Robot {
             Intake.io.setPower(0.0)
             Transfer.io.setBlockerPos(CLOSED)
         }
-            */
     )
     fun intake() = (
-            RunCommand {}
-        /*
          RunCommand {
             Intake.io.setPower(1.0)
             Transfer.io.setPower(0.3)
@@ -82,7 +77,6 @@ object Robot {
              Intake.io.setPower(0.0)
              Transfer.io.setPower(0.0)
         }
-    */
     ) withName "intake balls"
 }
 
@@ -92,5 +86,5 @@ object Robot {
     @JvmField var transferSpeed = 0.9
     @JvmField var rapidFireWait = 0.4
     @JvmField var lerpDownSeconds = 1.0
-    @JvmField var transferSpeedChange = 0.4
+    @JvmField var transferSpeedChange = 0.3
 }

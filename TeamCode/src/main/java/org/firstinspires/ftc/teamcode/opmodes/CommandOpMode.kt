@@ -26,18 +26,19 @@ import org.psilynx.psikit.ftc.OpModeControls
 import kotlin.jvm.java
 
 //@Disabled
-abstract class CommandOpMode: LinearOpMode() {
+abstract class CommandOpMode : LinearOpMode() {
 
-    lateinit var driver : Gamepad
-    lateinit var operator : Gamepad
+    lateinit var driver: Gamepad
+    lateinit var operator: Gamepad
 
-    lateinit var allHubs : List<LynxModule>
+    lateinit var allHubs: List<LynxModule>
     val psiKit = FtcLoggingSession()
 
     var timer = Timer()
 
     var afterResetHooks = mutableListOf<CommandOpMode.() -> Unit>()
     var afterLoopHooks = mutableListOf<CommandOpMode.() -> Unit>()
+
     /**
      * preSelector should initialize any objects that delegate parameters to
      * SelectInput
@@ -46,10 +47,9 @@ abstract class CommandOpMode: LinearOpMode() {
         Globals
         Shooter.io.reset()
     }
-    /**
-     * postSelector can assume that anything initialized to SelectInput is ready
-     */
-    abstract fun postSelector()
+
+    open fun init() {}
+    abstract fun start()
 
     final override fun runOpMode() {
         HardwareMap.init(hardwareMap)
@@ -60,6 +60,7 @@ abstract class CommandOpMode: LinearOpMode() {
         psiKit.start(this, 5800, writeFile = false)
 
         afterResetHooks.forEach { it.invoke(this) }
+
 
 
         allHubs = this.hardwareMap.getAll(LynxModule::class.java)
@@ -86,63 +87,75 @@ abstract class CommandOpMode: LinearOpMode() {
         Logger.periodicAfterUser(0.0, 0.0)
         preSelector()
 
+        // selector "stuff"
         var currentSelector = 0
-        while (!isStarted && Globals.unitTesting == false){
+        val current: SelectorInput<*>
+            get() = SelectorInput.allSelectorInputs[currentSelector]
+        var breakSelectorLoop = false
+
+
+        driver.dpadLeft.onTrue(InstantCommand { current.moveLeft() })
+
+        driver.dpadRight.onTrue(InstantCommand { current.moveRight() })
+
+        driver.dpadUp.onTrue(InstantCommand {
+            currentSelector--
+            if (currentSelector < 0) currentSelector = 0
+        })
+
+        driver.dpadDown.onTrue(InstantCommand {
+            currentSelector++
+            if (
+                currentSelector
+                >= SelectorInput.allSelectorInputs.size
+            ) currentSelector = 0
+        })
+
+        driver.a.onTrue(InstantCommand { breakSelectorLoop = true })
+
+        while (!isStarted && Globals.unitTesting == false && !breakSelectorLoop) {
             CommandScheduler.update()
             Logger.periodicBeforeUser()
             psiKit.logOncePerLoop(this)
 
-            updateSelector(currentSelector)
-
-            val current = SelectorInput.allSelectorInputs[currentSelector]
             this.telemetry.addData(
                 current.name,
                 current.get()
             )
             this.telemetry.update()
 
-            driver.dpadLeft.onTrue(InstantCommand{current.moveLeft()})
-
-            driver.dpadRight.onTrue(InstantCommand{current.moveRight()})
-
-            driver.dpadUp.onTrue(InstantCommand {
-                currentSelector--
-                if(currentSelector < 0) currentSelector = 0
-            })
-
-            driver.dpadDown.onTrue(InstantCommand {
-                currentSelector++
-                if(
-                    currentSelector
-                    >= SelectorInput.allSelectorInputs.size
-                ) currentSelector = 0
-            })
             Logger.periodicAfterUser(0.0, 0.0)
         }
 
         Globals.HiveState.side = (
-            if(Globals.alliance == Globals.Alliance.RED) Side.AUDIENCE_SIDE
-            else Side.FAR_SIDE
-        )
+                if (Globals.alliance == Globals.Alliance.RED) Side.AUDIENCE_SIDE
+                else Side.FAR_SIDE
+                )
 
-        postSelector()
+        commandScheduler.reset()
+
+        init()
+
+        while (!isStarted && Globals.unitTesting == false)
+
+        start()
 //        if(Globals.unitTesting == true) {
 //            RunCommand { Thread.sleep(10) }.withName("some sleep bs").schedule()
 //        }
 
-        while(
+        while (
             !isStopRequested
             || (
-                Globals.unitTesting
-                && FakeTimer.time > (
-                    if(
-                        this::class.annotations.firstOrNull{
-                            it is Autonomous
-                        } != null
-                    ) 30.0
-                    else 120.0
-                )
-            )
+                    Globals.unitTesting
+                            && FakeTimer.time > (
+                            if (
+                                this::class.annotations.firstOrNull {
+                                    it is Autonomous
+                                } != null
+                            ) 30.0
+                            else 120.0
+                            )
+                    )
         ) {
             Logger.periodicBeforeUser()
 
@@ -161,34 +174,4 @@ abstract class CommandOpMode: LinearOpMode() {
         OpModeControls.stopped = false
     }
 
-    private fun updateSelector(currentSelector: Int) {
-        var currentSelector1 = currentSelector
-        val current = SelectorInput.allSelectorInputs[currentSelector1]
-        this.telemetry.addData(
-            current.name,
-            current.get()
-        )
-        this.telemetry.update()
-
-        driver.dpadLeft.onTrue(InstantCommand {
-            current.moveLeft()
-        })
-
-        driver.dpadRight.onTrue(InstantCommand {
-            current.moveRight()
-        })
-
-        driver.dpadUp.onTrue(InstantCommand {
-            currentSelector1--
-            if (currentSelector1 < 0) currentSelector1 = 0
-        })
-
-        driver.dpadDown.onTrue(InstantCommand {
-            currentSelector1++
-            if (
-                currentSelector1
-                >= SelectorInput.allSelectorInputs.size
-            ) currentSelector1 = 0
-        })
-    }
 }

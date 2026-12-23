@@ -34,7 +34,7 @@ object FlywheelConfig {
     @JvmField var P = 6.0
     @JvmField var D = 0.0
     @JvmField var Ka = 0.0
-    @JvmField var MAX_VEL = 350.0
+    @JvmField var MAX_VEL = 355.0
     @JvmField var IN_PER_S_PER_RAD = -20
 }
 

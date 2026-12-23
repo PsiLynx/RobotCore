@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.subsystem.drivetrain.Drivetrain
 
 @TeleOp(group = "a")
 class TestLocalizer: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Drivetrain.justUpdate().schedule()
     }
 }

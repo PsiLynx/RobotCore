@@ -21,7 +21,7 @@ class OneTipAuto : CommandOpMode() {
                 )
         Globals.alliance = Globals.Alliance.RED
     }
-    override fun postSelector() {
+    override fun start() {
         ShootingStateOTM().schedule()
         (
             WaitCommand(0.01)

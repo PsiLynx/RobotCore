@@ -40,7 +40,7 @@ class OpModeTest: TestClass(){
     @Test fun testGlobalTime() {
         OpModeRunner(
             object : CommandOpMode() {
-                override fun postSelector() {
+                override fun start() {
                     RunCommand {
                         log("currentTime") value Globals.currentTime
                     }.withInit {log("currentTime") value Globals.currentTime}.schedule()
@@ -57,7 +57,7 @@ class OpModeTest: TestClass(){
     @Test fun flywheelSweepPower(){
         OpModeRunner(
             object : CommandOpMode() {
-                override fun postSelector() {
+                override fun start() {
                     var startTime = 0.0
                     (
                         Shooter.run {
@@ -81,7 +81,7 @@ class OpModeTest: TestClass(){
     @Test fun runSOTM(){
         OpModeRunner(
             object : CommandOpMode() {
-                override fun postSelector() {
+                override fun start() {
                     Globals.alliance = Globals.Alliance.RED
                     Drivetrain.io.position = Pose2D(-15/2, -72+15/2, PI/2)
                     ShootingStateOTM().schedule()
@@ -132,7 +132,7 @@ class OpModeTest: TestClass(){
                 override fun preSelector() {
                     Drivetrain.resetLocalizer()
                 }
-                override fun postSelector() {
+                override fun start() {
                     followPath {
                         start(0, 0)
                         lineTo(0, 10, tangent)

@@ -8,7 +8,7 @@ import kotlin.math.PI
 
 @TeleOp(group = "a")
 class DetermineStartingPos: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Drivetrain.reset()
 
         Drivetrain.io.position = Pose2D(

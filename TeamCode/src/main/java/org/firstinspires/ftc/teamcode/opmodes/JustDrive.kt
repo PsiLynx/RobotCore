@@ -10,7 +10,7 @@ class JustDrive: CommandOpMode() {
         Drivetrain
     }
 
-    override fun postSelector() {
+    override fun start() {
         TeleopDrivePowers(driver, operator).schedule()
     }
 }

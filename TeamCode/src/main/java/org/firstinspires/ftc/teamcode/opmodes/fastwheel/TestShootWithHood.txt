@@ -14,7 +14,7 @@ import kotlin.math.PI
 
 @TeleOp()
 class TestShootWithHood: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Drivetrain.io.position = Pose2D(-50, 50, PI / 2 + degrees(50))
         Drivetrain.justUpdate().schedule()
         driver.a.whileTrue(

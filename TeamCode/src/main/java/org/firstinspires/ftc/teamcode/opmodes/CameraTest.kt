@@ -11,7 +11,7 @@ import org.openftc.easyopencv.OpenCvCameraRotation
 
 @TeleOp(name = "OpenCvCamera test", group = "a")
 class CameraTest : CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         //Extendo.reset()
         Telemetry.reset()
 

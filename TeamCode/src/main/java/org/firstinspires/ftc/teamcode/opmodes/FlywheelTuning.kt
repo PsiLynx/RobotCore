@@ -25,7 +25,7 @@ class FlywheelTuning: CommandOpMode() {
         )
         Globals.alliance = Globals.Alliance.RED
     }
-    override fun postSelector() {
+    override fun start() {
         val flywheelCycle = CyclicalCommand(
             Shooter.run { io.flywheelSetPower(0.0) },
 

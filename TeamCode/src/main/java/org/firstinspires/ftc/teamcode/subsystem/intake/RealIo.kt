@@ -27,10 +27,12 @@ class RealIo : RealSubsystemIo(), Io {
 
     override fun setFlowerPos(flowerPosition: Io.FlowerPosition) {
         if(flowerPosition == Io.FlowerPosition.DOWN){
-            flower.position = 0.39
+            flower.position = 0.7
+            Intake.log("flower position") value "down"
         }
         else {
-            flower.position = 0.9
+            flower.position = 0.4
+            Intake.log("flower position") value "up"
         }
     }
 

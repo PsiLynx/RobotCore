@@ -45,7 +45,7 @@ class RealIo: Io, RealSubsystemIo() {
         ),
         xDirection = REVERSE,
         yDirection = REVERSE,
-        headingScalar = 1.0127
+        headingScalar = 1.0123
     )
 
     override val components = listOf(

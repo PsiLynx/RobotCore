@@ -12,7 +12,7 @@ import kotlin.math.PI
 
 @TeleOp(group = "a")
 class TuneTurret: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run { io.turretUsingFeedback = true }.schedule()
         RunCommand { Thread.sleep(10) }.schedule()
         driver.apply {

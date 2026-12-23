@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 
 @TeleOp(group = "a")
 class TuneFlywheelVel: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
 //        driver.rightBumper.onTrue(Shooter.io.flywheelRun {
 //            it.motors.forEach {
 //                it.compPower(FlywheelTargetState.target)

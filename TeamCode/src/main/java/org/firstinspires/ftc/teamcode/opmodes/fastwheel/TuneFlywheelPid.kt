@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 
 @TeleOp(group = "a")
 class TuneFlywheelPid: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run {
             io.flywheelTargetState = VaState(
                 driver.leftStick.y.toDouble() * 200,

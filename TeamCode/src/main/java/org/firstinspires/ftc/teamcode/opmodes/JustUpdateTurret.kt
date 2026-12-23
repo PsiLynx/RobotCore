@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.subsystem.telemetry.Telemetry
 
 @TeleOp(group = "a")
 class JustUpdateTurret: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.io.turretUsingFeedback = false
         Shooter.justUpdate().schedule()
     }

@@ -12,7 +12,7 @@ class DriveForwardAuto: CommandOpMode() {
     override fun preSelector() {
         Intake.io.setFlowerPos(Io.FlowerPosition.UP)
     }
-    override fun postSelector() {
+    override fun start() {
         Drivetrain.run { io.drivePowers(ChassisSpeeds(vx = 0.25)) }
             .schedule()
     }

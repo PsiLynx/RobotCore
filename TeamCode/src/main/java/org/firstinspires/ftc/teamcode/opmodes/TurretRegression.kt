@@ -20,7 +20,7 @@ class TurretRegression: CommandOpMode() {
     val max = 3*PI/2
     var position = min
     var prevTime = Globals.currentTime
-    override fun postSelector() {
+    override fun start() {
         val command = (
             //while speed is less then PI
             While({speed < PI}, (

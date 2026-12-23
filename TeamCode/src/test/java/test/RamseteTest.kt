@@ -104,7 +104,7 @@ class RamseteTest: TestClass() {
         if(USE_OP_MODE) {
             OpModeRunner(
                 @Autonomous object : CommandOpMode() {
-                    override fun postSelector() {
+                    override fun start() {
                         this.hardwareMap = FakeHardwareMap
                         setupTest(path, this)
                     }

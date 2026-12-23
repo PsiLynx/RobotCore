@@ -15,7 +15,7 @@ import kotlin.math.PI
 
 @TeleOp(name = "forward / back", group = "a")
 class ForwardBack: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Drivetrain.reset()
         CommandScheduler.reset()
         val forward = followPath {

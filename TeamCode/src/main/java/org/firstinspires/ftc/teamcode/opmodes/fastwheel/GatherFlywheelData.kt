@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.util.degrees
 
 @TeleOp(group = "a")
 class GatherFlywheelData: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         Shooter.run { io.flywheelUsingFeedback = true }.schedule()
         driver.rightTrigger.whileTrue(Robot.kickBalls())
         driver.leftBumper.whileTrue(Intake.run())

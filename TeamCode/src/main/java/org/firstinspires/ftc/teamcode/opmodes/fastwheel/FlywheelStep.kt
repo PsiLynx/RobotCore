@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.subsystem.shooter.Shooter
 
 @TeleOp(group = "a")
 class FlywheelStep: CommandOpMode() {
-    override fun postSelector() {
+    override fun start() {
         (
                     ( Shooter.flywheelRunAtVelocity(100.0) withTimeout 2 )
             andThen ( Shooter.flywheelRunAtVelocity(140.0) withTimeout 2 )
